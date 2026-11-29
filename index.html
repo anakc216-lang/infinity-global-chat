@@ -4503,7 +4503,7 @@
       <div class="quick-tools" id="quickTools" aria-label="Chat tools" data-i18n-aria-label="chatTools">
         <div class="quick-tools-track" id="quickToolsTrack">
           <button type="button" class="quick-tool" id="quickThemeBtn" data-i18n="themes">THEMES</button>
-          <button type="button" class="quick-tool" id="openLiveConstellationBtn" data-i18n="openConstellation">🌌 LIVE CONSTELLATION</button>
+          <button type="button" class="quick-tool" id="openLiveConstellationBtn" data-i18n="openConstellation" hidden>🌌 LIVE CONSTELLATION</button>
           <button type="button" class="quick-tool" id="openMyVideosBtn">MYVIDEOS</button>
         </div>
       </div>
@@ -5857,6 +5857,7 @@
     let myVideoViewerControlsTimer = null;
     let myVideoViewerWheelAt = 0;
     let myVideoViewerTouchStart = null;
+    let myVideoViewerScrollSettleTimer = null;
     let myVideoViewerPlaybackToken = 0;
     let myVideoViewerSessionId = 0;
     let myVideoViewerEndedAdvancePending = false;
@@ -8526,8 +8527,7 @@
     function updateMyVideoViewerSeekButtons() {
       const backButton = document.getElementById('myVideoViewerBack10Btn');
       const forwardButton = document.getElementById('myVideoViewerForward10Btn');
-      const video = document.getElementById('myVideoViewerFeed')
-        ?.children[myVideoViewerIndex]
+      const video = findMyVideoViewerSlide(myVideoViewerItems[myVideoViewerIndex]?.id)
         ?.querySelector('video.my-video-viewer-video');
       const canSeek = video instanceof HTMLVideoElement
         && Number.isFinite(video.duration)
@@ -8544,8 +8544,7 @@
     }
 
     function seekMyVideoViewerTime(offsetSeconds) {
-      const video = document.getElementById('myVideoViewerFeed')
-        ?.children[myVideoViewerIndex]
+      const video = findMyVideoViewerSlide(myVideoViewerItems[myVideoViewerIndex]?.id)
         ?.querySelector('video.my-video-viewer-video');
       if (!(video instanceof HTMLVideoElement) || !video.seekable.length) return;
       const firstSeekableTime = video.seekable.start(0);
@@ -8589,7 +8588,7 @@
       updateMyVideoViewerSoundButton();
 
       const item = myVideoViewerItems[myVideoViewerIndex];
-      const slide = document.getElementById('myVideoViewerFeed')?.children[myVideoViewerIndex];
+      const slide = findMyVideoViewerSlide(item?.id);
       const video = slide?.querySelector('video.my-video-viewer-video');
       if (video) {
         if (myVideoViewerSoundEnabled && video.volume === 0) video.volume = 1;
@@ -8620,7 +8619,7 @@
       localStorage.setItem(`my-video-loop:${item.id}`, String(enabled));
       updateMyVideoViewerAutoReplayButton();
 
-      const slide = document.getElementById('myVideoViewerFeed')?.children[myVideoViewerIndex];
+      const slide = findMyVideoViewerSlide(item.id);
       const video = slide?.querySelector('video.my-video-viewer-video');
       if (video) {
         video.loop = enabled;
@@ -8678,6 +8677,7 @@
       const position = document.getElementById('myVideoViewerPosition');
       const pinButton = document.getElementById('myVideoViewerPinBtn');
       const feed = document.getElementById('myVideoViewerFeed');
+      const activeSlide = findMyVideoViewerSlide(item?.id);
       const navigationHint = document.getElementById('myVideoViewer')?.classList.contains('embed-gesture-navigation')
         ? 'Swipe along left edge to change video'
         : 'Swipe or scroll';
@@ -8692,7 +8692,6 @@
         pinButton.textContent = isPinned ? '★' : '☆';
       }
       if (feed) {
-        const activeSlide = feed.children[myVideoViewerIndex];
         feed.querySelectorAll('video.my-video-viewer-video').forEach(video => {
           if (video.closest('.my-video-viewer-slide') !== activeSlide && !isMyVideoPictureInPicture(video)) video.pause();
         });
@@ -8712,7 +8711,7 @@
       }
       if (document.getElementById('myVideoViewer')?.classList.contains('active')) {
         if (previousIndex !== myVideoViewerIndex) myVideoViewerPlaybackToken += 1;
-        playMyVideoViewerItem(myVideoViewerIndex, myVideoViewerPlaybackToken);
+        if (item) playMyVideoViewerItem(item.id, myVideoViewerPlaybackToken);
         if (!selectedMyVideoPlaylistId
           && myVideosHasMore
           && supabaseClient
@@ -8725,9 +8724,28 @@
     }
 
     function handleMyVideoViewerScroll() {
+      if (myVideoViewerScrollSettleTimer) clearTimeout(myVideoViewerScrollSettleTimer);
+      myVideoViewerScrollSettleTimer = setTimeout(() => {
+        myVideoViewerScrollSettleTimer = null;
+        syncMyVideoViewerPositionToScroll();
+      }, 160);
+    }
+
+    function syncMyVideoViewerPositionToScroll() {
       const feed = document.getElementById('myVideoViewerFeed');
-      if (!feed || !feed.clientHeight) return;
-      const index = Math.round(feed.scrollTop / feed.clientHeight);
+      if (!feed || !feed.children.length) return;
+      const feedTop = feed.getBoundingClientRect().top;
+      let nearestSlide = null;
+      let nearestDistance = Infinity;
+      [...feed.children].forEach(slide => {
+        const slideTop = feed.scrollTop + slide.getBoundingClientRect().top - feedTop;
+        const distance = Math.abs(slideTop - feed.scrollTop);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestSlide = slide;
+        }
+      });
+      const index = myVideoViewerItems.findIndex(item => item.id === nearestSlide?.dataset.videoId);
       if (index !== myVideoViewerIndex && index >= 0 && index < myVideoViewerItems.length) {
         updateMyVideoViewerPosition(index);
       }
@@ -8740,10 +8758,8 @@
         .find(candidate => candidate.contentWindow === event.source);
       if (!frame) return;
       const slide = frame.closest('.my-video-viewer-slide');
-      const index = [...feed.children].indexOf(slide);
-      if (index !== myVideoViewerIndex) return;
-
-      const item = myVideoViewerItems[index];
+      const item = myVideoViewerItems.find(candidate => candidate.id === slide?.dataset.videoId);
+      if (!item || item.id !== myVideoViewerItems[myVideoViewerIndex]?.id) return;
       const embedInfo = item && getMyVideoEmbedInfo(item.video_url);
       if (!embedInfo) return;
 
@@ -8774,10 +8790,11 @@
     async function advanceMyVideoViewerAfterPlaybackEnded(player) {
       if (!myVideosAutoScrollEnabled) return;
       const viewer = document.getElementById('myVideoViewer');
-      const feed = document.getElementById('myVideoViewerFeed');
       const slide = player.closest('.my-video-viewer-slide');
-      const index = feed && slide ? [...feed.children].indexOf(slide) : -1;
-      if (!viewer?.classList.contains('active') || index !== myVideoViewerIndex) return;
+      const activeItem = myVideoViewerItems[myVideoViewerIndex];
+      if (!viewer?.classList.contains('active')
+        || !activeItem
+        || slide?.dataset.videoId !== activeItem.id) return;
 
       const sessionId = myVideoViewerSessionId;
       const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
@@ -8802,7 +8819,7 @@
         if (sessionId !== myVideoViewerSessionId
           || !viewer.classList.contains('active')
           || !myVideosAutoScrollEnabled
-          || index !== myVideoViewerIndex) return;
+          || activeItem.id !== myVideoViewerItems[myVideoViewerIndex]?.id) return;
       }
 
       moveMyVideoViewer(1);
@@ -8895,14 +8912,24 @@
 
     function scrollMyVideoViewerToIndex(index, behavior = 'auto') {
       const feed = document.getElementById('myVideoViewerFeed');
-      if (!feed) return;
-      feed.scrollTo({ top: index * feed.clientHeight, behavior });
+      const item = myVideoViewerItems[index];
+      const slide = findMyVideoViewerSlide(item?.id);
+      if (!feed || !slide) return;
+      const feedTop = feed.getBoundingClientRect().top;
+      const top = feed.scrollTop + slide.getBoundingClientRect().top - feedTop;
+      feed.scrollTo({ top, behavior });
     }
 
-    async function playMyVideoViewerItem(index, token) {
+    function findMyVideoViewerSlide(videoId) {
+      if (!videoId) return null;
       const feed = document.getElementById('myVideoViewerFeed');
-      const slide = feed?.children[index];
-      const item = myVideoViewerItems[index];
+      return [...(feed?.children || [])]
+        .find(slide => slide.dataset.videoId === videoId) || null;
+    }
+
+    async function playMyVideoViewerItem(videoId, token) {
+      const item = myVideoViewerItems.find(candidate => candidate.id === videoId);
+      const slide = findMyVideoViewerSlide(videoId);
       if (!slide || !item) return;
       const video = slide.querySelector('video.my-video-viewer-video');
       if (video) {
@@ -9055,16 +9082,29 @@
         showUpgradeModal('MyVideos');
         return;
       }
+      const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
+      const selectedVideo = sourceVideos.find(video => video.id === videoId);
+      if (!selectedVideo) {
+        console.warn('Could not find the selected MyVideos item:', videoId);
+        showToast('This video is no longer available. Refresh MyVideos and try again.');
+        return;
+      }
+
+      if (myVideoViewerScrollSettleTimer) clearTimeout(myVideoViewerScrollSettleTimer);
+      myVideoViewerScrollSettleTimer = null;
       myVideoViewerCategory = category;
       myVideoViewerShowHiddenOnly = myVideosShowHiddenOnly;
-      const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
       const viewerItems = filterMyVideoViewerItems(sourceVideos, category, myVideoViewerShowHiddenOnly);
       myVideoViewerItems = [
         ...viewerItems.filter(video => myVideoPinnedPostIds.has(video.id)),
         ...viewerItems.filter(video => !myVideoPinnedPostIds.has(video.id))
       ];
-      myVideoViewerIndex = myVideoViewerItems.findIndex(video => video.id === videoId);
-      if (myVideoViewerIndex < 0) return;
+      myVideoViewerIndex = myVideoViewerItems.findIndex(video => video.id === selectedVideo.id);
+      if (myVideoViewerIndex < 0) {
+        console.warn('The selected MyVideos item is not available in the active feed:', videoId);
+        showToast('This video is not in the current feed. Refresh MyVideos and try again.');
+        return;
+      }
 
       const viewer = document.getElementById('myVideoViewer');
       const feed = document.getElementById('myVideoViewerFeed');
@@ -9093,6 +9133,12 @@
       feed.innerHTML = myVideoViewerItems.map(renderMyVideoViewerSlide).join('');
       feed.scrollTop = 0;
       bindMyVideoViewerSlideActions(feed);
+      const initialSlide = findMyVideoViewerSlide(selectedVideo.id);
+      if (!initialSlide) {
+        console.error('Could not render the selected MyVideos slide:', selectedVideo.id);
+        showToast('Could not open the selected video. Refresh MyVideos and try again.');
+        return;
+      }
 
       viewer.classList.add('active');
       viewer.classList.remove('controls-hidden');
@@ -9101,7 +9147,6 @@
       updateMyVideoViewerAutoScrollButton();
       showMyVideoViewerControls();
       scrollMyVideoViewerToIndex(myVideoViewerIndex);
-      const initialSlide = feed.children[myVideoViewerIndex];
       reuseMyVideoCardPlayer(videoId, initialSlide);
       updateMyVideoViewerPosition(myVideoViewerIndex);
       viewer.requestFullscreen?.().catch(error => console.warn('Native full screen unavailable; using full-screen viewer:', error));
@@ -9109,7 +9154,7 @@
 
     function preserveMyVideoViewerPlayback() {
       const item = myVideoViewerItems[myVideoViewerIndex];
-      const slide = document.getElementById('myVideoViewerFeed')?.children[myVideoViewerIndex];
+      const slide = findMyVideoViewerSlide(item?.id);
       const player = slide?.querySelector('video.my-video-viewer-video, iframe.my-video-viewer-media');
       if (!item || !player) return;
 
@@ -9167,6 +9212,8 @@
       viewer.setAttribute('aria-hidden', 'true');
       if (myVideoViewerControlsTimer) clearTimeout(myVideoViewerControlsTimer);
       myVideoViewerControlsTimer = null;
+      if (myVideoViewerScrollSettleTimer) clearTimeout(myVideoViewerScrollSettleTimer);
+      myVideoViewerScrollSettleTimer = null;
       myVideoViewerSessionId += 1;
       myVideoViewerPlaybackToken += 1;
       myVideoViewerEndedAdvancePending = false;
@@ -9226,7 +9273,7 @@
       updateMyVideoPlaylistControls();
     }
 
-    async function loadMyVideoPlaylistItems(playlistId) {
+    async function loadMyVideoPlaylistItems(playlistId, preserveFloatingPlayer = false) {
       if (!supabaseClient || !playlistId) return;
       const status = document.getElementById('myVideosStatus');
       if (status) status.textContent = 'Loading playlist...';
@@ -9240,7 +9287,7 @@
         const ownedIds = await refreshMyVideoOwnership(myVideoPlaylistItems.map(video => video.id));
         if (selectedMyVideoPlaylistId !== playlistId) return;
         ownedIds.forEach(videoId => myVideoOwnedIds.add(videoId));
-        renderMyVideos();
+        renderMyVideos(preserveFloatingPlayer);
         if (status) status.textContent = `${myVideoPlaylistItems.length} item${myVideoPlaylistItems.length === 1 ? '' : 's'} in playlist`;
       } catch (error) {
         console.error('Could not load MyVideos playlist:', error);
@@ -9248,12 +9295,12 @@
       }
     }
 
-    async function refreshMyVideosView() {
+    async function refreshMyVideosView(preserveFloatingPlayer = false) {
       if (selectedMyVideoPlaylistId) {
-        await loadMyVideoPlaylistItems(selectedMyVideoPlaylistId);
+        await loadMyVideoPlaylistItems(selectedMyVideoPlaylistId, preserveFloatingPlayer);
         return;
       }
-      await loadMyVideos();
+      await loadMyVideos(preserveFloatingPlayer);
     }
 
     async function createMyVideoPlaylist(event) {
@@ -10669,10 +10716,10 @@
       });
     }
 
-    function renderMyVideos() {
+    function renderMyVideos(preserveFloatingPlayer = false) {
       const feed = document.getElementById('myVideosFeed');
       if (!feed) return;
-      closeMyVideoFloatingPlayer();
+      if (!preserveFloatingPlayer) closeMyVideoFloatingPlayer();
       if (!proAccessActive) {
         feed.innerHTML = '<div class="my-video-empty">MyVideos is available for free. Reconnect and try again.</div>';
         const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
@@ -10769,6 +10816,8 @@
         ? itemIndex
         : Math.min(previousIndex, viewerItems.length - 1);
       myVideoViewerPlaybackToken += 1;
+      if (myVideoViewerScrollSettleTimer) clearTimeout(myVideoViewerScrollSettleTimer);
+      myVideoViewerScrollSettleTimer = null;
       feed.innerHTML = viewerItems.map(renderMyVideoViewerSlide).join('');
       feed.scrollTop = 0;
       bindMyVideoViewerSlideActions(feed);
@@ -10847,7 +10896,7 @@
         button.addEventListener('click', () => toggleMyVideoAutoReplay(button));
       });
       container.querySelectorAll('[data-my-video-scroll]').forEach(button => {
-        button.addEventListener('click', () => openMyVideoViewer(button.dataset.myVideoScroll, 'videos'));
+        button.addEventListener('click', () => openMyVideoViewer(button.dataset.myVideoScroll));
       });
       container.querySelectorAll('[data-my-video-edit]').forEach(button => {
         button.addEventListener('click', () => editMyVideo(button));
@@ -10896,9 +10945,8 @@
       const viewer = document.getElementById('myVideoViewer');
       if (!viewer?.classList.contains('active')) return;
 
-      const feed = document.getElementById('myVideoViewerFeed');
-      const slide = feed?.children[myVideoViewerIndex];
       const item = myVideoViewerItems[myVideoViewerIndex];
+      const slide = findMyVideoViewerSlide(item?.id);
       const embedInfo = item && getMyVideoEmbedInfo(item.video_url);
       const expandedFrame = fullscreenElement instanceof HTMLIFrameElement
         && fullscreenElement === slide?.querySelector('iframe.my-video-viewer-media')
@@ -11131,7 +11179,7 @@
       return result;
     }
 
-    async function loadMyVideos() {
+    async function loadMyVideos(preserveFloatingPlayer = false) {
       const status = document.getElementById('myVideosStatus');
       if (!proAccessActive) {
         if (status) status.textContent = 'MyVideos is available for free. Reconnect and try again.';
@@ -11152,7 +11200,7 @@
         myVideoOwnedIds = await refreshMyVideoOwnership(myVideos.map(video => video.id));
         myVideos.sort(compareMyVideosNewestFirst);
         myVideosHasMore = myVideos.length === MY_VIDEOS_PAGE_SIZE;
-        renderMyVideos();
+        renderMyVideos(preserveFloatingPlayer);
         if (status) status.textContent = myVideos.length === MY_VIDEOS_PAGE_SIZE
           ? `Showing the ${MY_VIDEOS_PAGE_SIZE} newest videos.`
           : `${myVideos.length} video${myVideos.length === 1 ? '' : 's'}`;
@@ -11187,7 +11235,7 @@
         (data || []).forEach(video => uniqueVideos.set(video.id, video));
         myVideos = Array.from(uniqueVideos.values()).sort(compareMyVideosNewestFirst);
         myVideosHasMore = (data || []).length === MY_VIDEOS_PAGE_SIZE;
-        renderMyVideos();
+        renderMyVideos(Boolean(myVideoFloatingPlayerRecord));
         if (status) status.textContent = `Showing ${myVideos.length} videos.`;
       } catch (error) {
         console.error('Could not load more MyVideos entries:', error);
@@ -11325,6 +11373,7 @@
         return;
       }
       if (currentScreen === 'my-videos') return;
+      const preserveFloatingPlayer = Boolean(myVideoFloatingPlayerRecord);
       switchScreen('my-videos');
       subscribeMyVideosFeed();
       subscribeMyVideoPublicMusicTracks();
@@ -11341,7 +11390,7 @@
           updateMyVideoPlaylistControls();
         }
       }
-      await refreshMyVideosView();
+      await refreshMyVideosView(preserveFloatingPlayer);
       if (playlistLoadError) {
         const status = document.getElementById('myVideosStatus');
         if (status) status.textContent = `Playlists unavailable. Run my-video-playlists-migration.sql in Supabase. (${playlistLoadError.message})`;
