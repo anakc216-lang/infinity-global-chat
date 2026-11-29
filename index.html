@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="theme-color" content="#050d1c" />
   <meta name="application-name" content="Infinity Global Chat" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -703,6 +703,320 @@
       gap: 18px;
       text-align: center;
       padding: 24px;
+    }
+
+    #app.igc-ad-camera {
+      transform-origin: center center;
+      transition: transform 1.25s cubic-bezier(0.2, 0.75, 0.2, 1) !important;
+      will-change: transform;
+    }
+
+    #app.igc-ad-camera[data-ad-tour="global"] {
+      transform: perspective(1500px) scale(1.035) rotateY(-1deg) !important;
+    }
+
+    #app.igc-ad-camera[data-ad-tour="countries"] {
+      transform: perspective(1500px) scale(1.06) translateX(-8px) rotateY(1.6deg) !important;
+    }
+
+    #app.igc-ad-camera[data-ad-tour="people"] {
+      transform: perspective(1500px) scale(1.045) translateY(-5px) rotateX(0.8deg) !important;
+    }
+
+    #app.igc-ad-camera[data-ad-tour="videos"] {
+      transform: perspective(1500px) scale(1.06) translateX(7px) rotateY(-1.5deg) !important;
+    }
+
+    #app.igc-ad-camera[data-ad-tour="jobs"] {
+      transform: perspective(1500px) scale(1.04) translateY(5px) rotateX(-0.7deg) !important;
+    }
+
+    .igc-ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      display: none;
+      overflow: hidden;
+      place-items: center;
+      padding: max(24px, env(safe-area-inset-top, 0px)) 22px max(24px, env(safe-area-inset-bottom, 0px));
+      color: #fff9ec;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(10, 12, 19, 0.04), rgba(4, 5, 9, 0.24) 68%),
+        linear-gradient(180deg, rgba(4, 5, 9, 0.08), rgba(4, 5, 9, 0.22));
+      -webkit-backdrop-filter: blur(0.5px) brightness(0.92);
+      backdrop-filter: blur(0.5px) brightness(0.92);
+      isolation: isolate;
+      cursor: pointer;
+    }
+
+    .igc-ad-overlay.active {
+      display: grid;
+      animation: igc-ad-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    }
+
+    .igc-ad-overlay::before,
+    .igc-ad-overlay::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .igc-ad-overlay::before {
+      inset: -35%;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 25%, rgba(212, 175, 106, 0.12) 25.1% 25.25%, transparent 25.4% 37%, rgba(212, 175, 106, 0.08) 37.1% 37.2%, transparent 37.35%),
+        radial-gradient(ellipse at 50% 42%, transparent 0 34%, rgba(139, 92, 246, 0.08) 34.1% 34.25%, transparent 34.4%);
+      transform: perspective(900px) rotateX(62deg) scale(1.35);
+      animation: igc-ad-orbit 24s linear infinite !important;
+    }
+
+    .igc-ad-overlay::after {
+      inset: 0;
+      background: linear-gradient(90deg, rgba(4, 5, 9, 0.22), transparent 25% 75%, rgba(4, 5, 9, 0.22));
+    }
+
+    .igc-ad-close {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top, 0px));
+      right: max(18px, env(safe-area-inset-right, 0px));
+      z-index: 2;
+      min-width: 82px;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255, 249, 236, 0.35);
+      border-radius: 999px;
+      background: rgba(8, 9, 14, 0.58);
+      color: #fff9ec;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .igc-ad-close:hover,
+    .igc-ad-close:focus-visible {
+      border-color: var(--gold-strong);
+      color: var(--gold-strong);
+      outline: 2px solid rgba(241, 208, 138, 0.3);
+      outline-offset: 3px;
+    }
+
+    .igc-ad-content {
+      display: flex;
+      width: min(760px, 100%);
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(16px, 3.2vh, 30px);
+      text-align: center;
+      pointer-events: none;
+      transform: translateY(2vh);
+    }
+
+    .igc-ad-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: igc-ad-rise 850ms 100ms both !important;
+    }
+
+    .igc-ad-logo {
+      width: clamp(48px, 9vw, 72px);
+      height: clamp(48px, 9vw, 72px);
+      border: 1px solid rgba(241, 208, 138, 0.68);
+      border-radius: 20px;
+      box-shadow: 0 0 35px rgba(212, 175, 106, 0.26);
+      object-fit: cover;
+    }
+
+    .igc-ad-brand-name {
+      color: #fff9ec;
+      font-size: clamp(0.86rem, 2.8vw, 1.1rem);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .igc-ad-brand-name span {
+      display: block;
+      margin-top: 5px;
+      color: var(--gold-strong);
+      font-size: 0.66em;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+    }
+
+    .igc-ad-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid rgba(241, 208, 138, 0.3);
+      border-radius: 999px;
+      background: rgba(12, 12, 18, 0.48);
+      color: #f1d08a;
+      font-size: clamp(0.61rem, 2vw, 0.72rem);
+      font-weight: 800;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+      animation: igc-ad-rise 900ms 180ms both !important;
+    }
+
+    .igc-ad-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #61e6a0;
+      box-shadow: 0 0 12px rgba(97, 230, 160, 0.9);
+      animation: igc-ad-pulse 1.8s ease-in-out infinite !important;
+    }
+
+    .igc-ad-headline {
+      max-width: 720px;
+      margin: 0;
+      color: #fff9ec;
+      font-size: clamp(2.4rem, 9.2vw, 6.8rem);
+      font-weight: 950;
+      letter-spacing: -0.065em;
+      line-height: 0.92;
+      text-wrap: balance;
+      text-shadow: 0 12px 50px rgba(0, 0, 0, 0.52);
+      animation: igc-ad-rise 1s 240ms both !important;
+    }
+
+    .igc-ad-headline span {
+      display: block;
+      background: linear-gradient(100deg, #f8e9be 5%, #d4af6a 52%, #fff8df 96%);
+      background-clip: text;
+      color: transparent;
+      -webkit-background-clip: text;
+    }
+
+    .igc-ad-stage-label {
+      min-height: 1.4em;
+      margin: 0;
+      color: rgba(255, 249, 236, 0.86);
+      font-size: clamp(0.76rem, 2.7vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 14px #000;
+    }
+
+    .igc-ad-enter {
+      position: relative;
+      display: inline-flex;
+      min-width: min(310px, 84vw);
+      min-height: 60px;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 15px 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 242, 207, 0.85);
+      border-radius: 999px;
+      background: linear-gradient(110deg, #f2d78e, #bb914c 52%, #f6e5b3);
+      box-shadow: 0 0 28px rgba(212, 175, 106, 0.34), 0 16px 48px rgba(0, 0, 0, 0.38);
+      color: #17120a;
+      font: inherit;
+      font-size: clamp(0.73rem, 2.7vw, 0.92rem);
+      font-weight: 950;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      animation: igc-ad-cta 2.2s ease-in-out infinite !important;
+    }
+
+    .igc-ad-enter::before {
+      position: absolute;
+      top: -50%;
+      bottom: -50%;
+      left: -45%;
+      width: 28%;
+      background: rgba(255, 255, 255, 0.58);
+      content: "";
+      filter: blur(12px);
+      transform: skewX(-22deg);
+      animation: igc-ad-sheen 3.4s 1.2s ease-in-out infinite !important;
+    }
+
+    .igc-ad-enter-arrow {
+      font-size: 1.25em;
+      transition: transform 220ms ease !important;
+    }
+
+    .igc-ad-enter:hover .igc-ad-enter-arrow {
+      transform: translateX(4px);
+    }
+
+    .igc-ad-footnote {
+      margin: -5px 0 0;
+      color: rgba(255, 249, 236, 0.72);
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      text-shadow: 0 2px 10px #000;
+    }
+
+    @keyframes igc-ad-arrive {
+      from { opacity: 0; backdrop-filter: blur(12px) brightness(0.45); }
+      to { opacity: 1; backdrop-filter: blur(0.5px) brightness(0.92); }
+    }
+
+    @keyframes igc-ad-rise {
+      from { opacity: 0; transform: translateY(22px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes igc-ad-orbit {
+      from { transform: perspective(900px) rotateX(62deg) rotateZ(0deg) scale(1.35); }
+      to { transform: perspective(900px) rotateX(62deg) rotateZ(360deg) scale(1.35); }
+    }
+
+    @keyframes igc-ad-pulse {
+      0%, 100% { opacity: 0.72; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes igc-ad-cta {
+      0%, 100% { box-shadow: 0 0 24px rgba(212, 175, 106, 0.28), 0 16px 48px rgba(0, 0, 0, 0.38); }
+      50% { box-shadow: 0 0 42px rgba(241, 208, 138, 0.55), 0 16px 48px rgba(0, 0, 0, 0.38); }
+    }
+
+    @keyframes igc-ad-sheen {
+      0%, 25% { left: -45%; }
+      55%, 100% { left: 125%; }
+    }
+
+    @media (max-width: 520px) {
+      .igc-ad-overlay { padding-right: 17px; padding-left: 17px; }
+      .igc-ad-close { min-width: 72px; min-height: 40px; font-size: 0.7rem; }
+      .igc-ad-content { gap: clamp(16px, 3.7vh, 25px); transform: translateY(1vh); }
+      .igc-ad-logo { border-radius: 16px; }
+      .igc-ad-enter { min-height: 56px; padding: 13px 20px; }
+      #app.igc-ad-camera[data-ad-tour="countries"],
+      #app.igc-ad-camera[data-ad-tour="videos"] {
+        transform: perspective(1200px) scale(1.035) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .igc-ad-overlay.active,
+      .igc-ad-overlay::before,
+      .igc-ad-brand,
+      .igc-ad-eyebrow,
+      .igc-ad-live-dot,
+      .igc-ad-headline,
+      .igc-ad-enter,
+      .igc-ad-enter::before {
+        animation: none !important;
+      }
+      #app.igc-ad-camera[data-ad-tour] { transition: none !important; transform: none !important; }
     }
 
     .splash-logo {
@@ -1709,6 +2023,180 @@
       border-radius: 22px 22px 18px 18px;
       overflow: hidden;
       box-shadow: 0 24px 60px rgba(0,0,0,0.56);
+    }
+
+    .live-constellation-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(3, 8, 20, 0.88);
+    }
+    .live-constellation-modal.active { display: flex; }
+    .live-constellation-panel {
+      width: min(960px, 100%);
+      max-height: 94dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(108, 180, 255, 0.42);
+      border-radius: 20px;
+      color: #e7f2ff;
+      background: radial-gradient(ellipse at 50% 0%, #14294b 0%, #09152b 48%, #050b18 100%);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    }
+    .live-constellation-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(130, 190, 255, 0.16);
+    }
+    .live-constellation-heading { flex: 1; min-width: 0; }
+    .live-constellation-heading h2 {
+      margin: 0;
+      color: #b9dcff;
+      font-size: 19px;
+      letter-spacing: 0.4px;
+    }
+    .live-constellation-heading p {
+      margin: 6px 0 0;
+      color: #a9bdd8;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .live-constellation-close {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(130, 190, 255, 0.3);
+      border-radius: 10px;
+      color: #e7f2ff;
+      background: rgba(14, 31, 57, 0.9);
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .live-constellation-content { min-height: 0; overflow-y: auto; padding: 14px 18px 18px; }
+    .live-constellation-status {
+      margin: 0 0 10px;
+      color: #9fd8b6;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .live-constellation-status.unavailable { color: #f3cf83; }
+    .live-constellation-sky {
+      position: relative;
+      min-height: 280px;
+      overflow: hidden;
+      border: 1px solid rgba(130, 190, 255, 0.2);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 16% 24%, rgba(162, 205, 255, 0.78) 0 1px, transparent 2px),
+        radial-gradient(circle at 81% 31%, rgba(162, 205, 255, 0.56) 0 1px, transparent 2px),
+        radial-gradient(circle at 67% 78%, rgba(162, 205, 255, 0.6) 0 1px, transparent 2px),
+        radial-gradient(ellipse at center, rgba(22, 52, 94, 0.86), rgba(4, 12, 27, 0.98));
+    }
+    .live-constellation-sky::before,
+    .live-constellation-sky::after {
+      position: absolute;
+      inset: 8% 12%;
+      border: 1px solid rgba(115, 177, 255, 0.13);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+    .live-constellation-sky::after { inset: 19% 4%; transform: rotate(-17deg); }
+    .live-constellation-stars {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 280px;
+      align-content: center;
+      padding: 20px;
+    }
+    .live-constellation-star {
+      min-width: 0;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px;
+      border: 1px solid rgba(132, 190, 255, 0.25);
+      border-radius: 12px;
+      color: #e7f2ff;
+      background: rgba(6, 18, 38, 0.82);
+      text-align: left;
+      cursor: pointer;
+    }
+    .live-constellation-star:hover,
+    .live-constellation-star:focus-visible { border-color: #9acbff; outline: 2px solid rgba(154, 203, 255, 0.25); }
+    .live-constellation-star-icon { flex: 0 0 auto; color: #b9dcff; font-size: 19px; }
+    .live-constellation-star-copy { min-width: 0; display: grid; gap: 3px; }
+    .live-constellation-star-name { overflow: hidden; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .live-constellation-star-count { color: #9db4d3; font-size: 10px; }
+    .live-constellation-section-title {
+      margin: 17px 0 9px;
+      color: #b9dcff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .live-constellation-search {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border: 1px solid rgba(130, 190, 255, 0.35);
+      border-radius: 12px;
+      color: #e7f2ff;
+      background: rgba(4, 13, 29, 0.9);
+      font: inherit;
+      font-size: 15px;
+    }
+    .live-constellation-search::placeholder { color: #9db4d3; }
+    .live-constellation-rooms {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      max-height: 32dvh;
+      margin-top: 9px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .live-constellation-room {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 9px 10px;
+      border: 1px solid rgba(130, 190, 255, 0.16);
+      border-radius: 10px;
+      color: #e7f2ff;
+      background: rgba(12, 29, 54, 0.76);
+      text-align: left;
+      cursor: pointer;
+    }
+    .live-constellation-room-name { overflow: hidden; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .live-constellation-room-count { flex: 0 0 auto; color: #9db4d3; font-size: 10px; }
+    .live-constellation-room:hover,
+    .live-constellation-room:focus-visible { border-color: #9acbff; outline: 2px solid rgba(154, 203, 255, 0.2); }
+    .live-constellation-empty { grid-column: 1 / -1; padding: 14px; color: #a9bdd8; font-size: 12px; text-align: center; }
+    .live-constellation-privacy { margin: 12px 0 0; color: #9db4d3; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 600px) {
+      .live-constellation-modal { padding: 8px; }
+      .live-constellation-panel { max-height: 96dvh; }
+      .live-constellation-header { padding: 13px 13px 10px; }
+      .live-constellation-content { padding: 11px 12px 14px; }
+      .live-constellation-sky,
+      .live-constellation-stars { min-height: 300px; }
+      .live-constellation-stars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 12px; }
+      .live-constellation-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 30dvh; }
     }
 
     .country-picker-header {
@@ -3616,6 +4104,8 @@
     .my-videos-categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 auto 14px; max-width: 900px; }
     .my-videos-category { border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; background: var(--bg-card); color: var(--text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
     .my-videos-category[aria-pressed="true"] { border-color: var(--gold-strong); color: var(--gold-strong); }
+    .my-videos-hidden-toggle { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+    .my-videos-hidden-toggle[aria-pressed="true"] { border-color: #f87171; color: #f87171; }
     .my-video-playlist-filter { max-width: 220px; border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; background: var(--bg-card); color: var(--text); font: inherit; font-size: 12px; }
     .my-video-post-toggle { border-color: rgba(74,222,128,0.45); background: rgba(34,197,94,0.14); color: #bbf7d0; }
     .my-video-form { display: none; gap: 10px; max-width: 720px; margin: 0 auto 18px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
@@ -3824,6 +4314,93 @@
     *::after {
       animation: none !important;
       transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    html,
+    body {
+      background-color: #050d1c !important;
+      background-image:
+        radial-gradient(1px 1px at 18px 23px, rgba(192, 239, 255, 0.72) 99%, transparent 100%),
+        radial-gradient(1px 1px at 82px 61px, rgba(115, 209, 255, 0.56) 99%, transparent 100%),
+        radial-gradient(ellipse at 78% 42%, rgba(31, 112, 168, 0.2), transparent 44%),
+        linear-gradient(155deg, rgba(4, 11, 25, 0.46), rgba(5, 14, 29, 0.58)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 420'%3E%3Cg fill='none' stroke='%237ce7ff' stroke-width='4' opacity='.65'%3E%3Cellipse cx='160' cy='212' rx='137' ry='183' transform='rotate(-24 160 212)'/%3E%3Cpath d='M160 82V48m-17 0h34M109 193l-31 45 18 42m115-87 31 45-18 42M132 282l-13 67h34l13-49 13 49h34l-13-67' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M105 125q0-34 34-34h42q34 0 34 34v39q0 34-34 34h-42q-34 0-34-34zM92 207q0-16 16-16h104q16 0 16 16v65q0 16-16 16h-24l-12-25h-32l-12 25h-24q-16 0-16-16z' fill='%230a1b32'/%3E%3Crect x='121' y='112' width='78' height='38' rx='16' fill='%23061122'/%3E%3Cpath d='M139 130h2m38 0h2m-30 11q9 7 18 0' stroke='%23a9f2ff' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='143' y='220' width='34' height='24' rx='6' fill='%23061122'/%3E%3Ccircle cx='160' cy='232' r='5' fill='%23a9f2ff' stroke='none'/%3E%3C/g%3E%3Cg fill='%23c9f5ff'%3E%3Ccircle cx='47' cy='103' r='3'/%3E%3Ccircle cx='267' cy='127' r='2'/%3E%3Ccircle cx='60' cy='321' r='2'/%3E%3Ccircle cx='272' cy='302' r='3'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px, 260px 260px, 100% 100%, 100% 100%, min(480px, 58vw) auto;
+      background-position: 0 0, 47px 71px, center, center, right 4vw center;
+      background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+      background-attachment: fixed;
+    }
+
+    #app {
+      isolation: isolate;
+      background: transparent !important;
+      transform: none !important;
+      will-change: auto !important;
+    }
+
+    #app .public-chat-screen,
+    #app .chat-now-screen,
+    #app .profile-screen,
+    #app .safety-screen,
+    #app .my-videos-screen {
+      background: transparent !important;
+    }
+
+    #app .header,
+    #app .my-videos-header,
+    #app .room-status-slot,
+    #app .bottom-nav,
+    #app .nav-btn {
+      background-color: rgba(6, 18, 38, 0.9) !important;
+      border-color: rgba(124, 220, 255, 0.28) !important;
+    }
+
+    #app .header,
+    #app .my-videos-header,
+    #app .room-status-slot {
+      background-image: linear-gradient(180deg, rgba(9, 25, 48, 0.94), rgba(5, 15, 32, 0.9)) !important;
+    }
+
+    #app .krypton-hero {
+      background: radial-gradient(ellipse at center, rgba(28, 132, 180, 0.2), transparent 70%), rgba(5, 13, 28, 0.94) !important;
+      border-color: rgba(124, 220, 255, 0.3) !important;
+    }
+
+    #app .krypton-hero-title {
+      background-image: linear-gradient(110deg, #5fc9ec, #e1fbff 48%, #55b8e4) !important;
+      background-size: 100% 100% !important;
+      filter: none !important;
+    }
+
+    #app .krypton-founder {
+      background-image: linear-gradient(105deg, #78d8fa, #e0fbff 48%, #62c6ec) !important;
+      background-size: 100% 100% !important;
+      filter: none !important;
+    }
+
+    #app .global-online-panel,
+    #app .profile-card,
+    #app .my-video-card,
+    #app .my-video-local-music {
+      background: linear-gradient(150deg, rgba(10, 27, 51, 0.96), rgba(6, 17, 34, 0.96)) !important;
+      border-color: rgba(124, 220, 255, 0.25) !important;
+    }
+
+    [aria-modal="true"] {
+      background-color: rgba(3, 10, 24, 0.8) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    [aria-modal="true"] > :first-child:not(button) {
+      background: linear-gradient(150deg, rgba(10, 27, 51, 0.98), rgba(5, 14, 30, 0.98)) !important;
+      border-color: rgba(124, 220, 255, 0.34) !important;
+    }
+
+    #app.igc-ad-camera {
+      transform: none !important;
+      will-change: auto !important;
     }
   </style>
 </head>
@@ -3835,6 +4412,23 @@
       <div class="splash-credit">B̴̻͚̠̦͑͋͐͂y̵̡̜̰̮̼̻̮̰͊͌͐ ̷̡̼̹̲̺̌́̏̓͑̒̔͑K̵̢̛̫͚͎̻͔͓̦͑͗̈́̽́̂̚r̵̠̙̫͈͈̣̦͐̅̅͊͋̈̋͝y̴̤͍̞͓̾̂ṕ̸̨̛̰̱͚͇͠t̵̠͔͂͌͋̓̌̈́̉o̶̼̅̈̀͋͑́ṇ̸̨̮̝͎̻̅̄͐̈́́͐́͠͝</div>
     </div>
   </div>
+
+  <section class="igc-ad-overlay" id="igcAdOverlay" role="dialog" aria-modal="true" aria-labelledby="igcAdHeadline" aria-describedby="igcAdStageLabel" aria-hidden="true">
+    <button class="igc-ad-close" id="igcAdCloseBtn" type="button" aria-label="Close advertisement">Close</button>
+    <div class="igc-ad-content">
+      <div class="igc-ad-brand">
+        <img class="igc-ad-logo" src="./logo.png" alt="" />
+        <div class="igc-ad-brand-name">Infinity Global Chat<span>One world. One conversation.</span></div>
+      </div>
+      <div class="igc-ad-eyebrow"><span class="igc-ad-live-dot" aria-hidden="true"></span>Live interface tour</div>
+      <h1 class="igc-ad-headline" id="igcAdHeadline">THE WORLD<br><span>IS ONE ROOM.</span></h1>
+      <p class="igc-ad-stage-label" id="igcAdStageLabel" aria-live="polite">Global Chat · Live application</p>
+      <button class="igc-ad-enter" id="igcAdEnterBtn" type="button">
+        <span>TAP TO ENTER GLOBAL CHAT</span><span class="igc-ad-enter-arrow" aria-hidden="true">→</span>
+      </button>
+      <p class="igc-ad-footnote">Tap anywhere to continue · Close to skip</p>
+    </div>
+  </section>
 
   <div id="app">
     <!-- PUBLIC CHAT -->
@@ -3909,6 +4503,7 @@
       <div class="quick-tools" id="quickTools" aria-label="Chat tools" data-i18n-aria-label="chatTools">
         <div class="quick-tools-track" id="quickToolsTrack">
           <button type="button" class="quick-tool" id="quickThemeBtn" data-i18n="themes">THEMES</button>
+          <button type="button" class="quick-tool" id="openLiveConstellationBtn" data-i18n="openConstellation">🌌 LIVE CONSTELLATION</button>
           <button type="button" class="quick-tool" id="openMyVideosBtn">MYVIDEOS</button>
         </div>
       </div>
@@ -4148,6 +4743,7 @@
           <button type="button" class="my-videos-category" data-my-videos-category="long" aria-pressed="true">Long video</button>
           <button type="button" class="my-videos-category" data-my-videos-category="short" aria-pressed="false">Short video</button>
           <button type="button" class="my-videos-category" data-my-videos-category="image" aria-pressed="false">Image</button>
+          <button type="button" class="my-videos-category my-videos-hidden-toggle" id="myVideosHiddenToggle" aria-pressed="false">Hide list</button>
         </nav>
         <form class="my-video-form" id="myVideoForm" novalidate>
           <input id="myVideoTitleInput" name="title" type="hidden" />
@@ -4202,8 +4798,11 @@
         <button type="button" class="my-video-viewer-control" id="myVideoViewerCloseBtn" aria-label="Close viewer">✕ Close</button>
         <button type="button" class="my-video-viewer-control" id="myVideoViewerSoundBtn" aria-pressed="false">Sound: Off</button>
         <div class="my-video-viewer-actions">
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerBack10Btn" aria-label="Seek backward 10 seconds" hidden>↶ 10s</button>
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerForward10Btn" aria-label="Seek forward 10 seconds" hidden>↷ 10s</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoScrollBtn" aria-pressed="false">Auto-scroll: Off</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoReplayBtn" aria-pressed="false" disabled>🔄 Auto replay Off</button>
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerHideBtn" aria-pressed="false">Hide</button>
         </div>
         <button type="button" class="my-video-viewer-pin" id="myVideoViewerPinBtn" aria-pressed="false" aria-label="Pin current post">☆</button>
       </div>
@@ -4264,6 +4863,29 @@
         <button class="country-picker-back-btn" id="countryPickerBackBtn" type="button" aria-label="Back to previous page">Back</button>
       </div>
     </div>
+  </div>
+
+  <div class="live-constellation-modal" id="liveConstellationModal" aria-modal="true" role="dialog" aria-labelledby="liveConstellationTitle" aria-describedby="liveConstellationIntro">
+    <section class="live-constellation-panel">
+      <header class="live-constellation-header">
+        <div class="live-constellation-heading">
+          <h2 id="liveConstellationTitle" data-i18n="constellationTitle">🌌 Live Constellation</h2>
+          <p id="liveConstellationIntro" data-i18n="constellationIntro">Explore country chat rooms. Select a star to enter its room.</p>
+        </div>
+        <button type="button" class="live-constellation-close" id="closeLiveConstellationBtn" aria-label="Close" data-i18n-aria-label="close">×</button>
+      </header>
+      <div class="live-constellation-content">
+        <p class="live-constellation-status unavailable" id="liveConstellationStatus" aria-live="polite"></p>
+        <div class="live-constellation-sky" aria-label="Featured country chat rooms">
+          <div class="live-constellation-stars" id="liveConstellationStars"></div>
+        </div>
+        <h3 class="live-constellation-section-title" data-i18n="constellationFeatured">Featured country stars</h3>
+        <label class="sr-only" for="liveConstellationSearch" data-i18n="constellationSearch">Search countries</label>
+        <input class="live-constellation-search" id="liveConstellationSearch" type="search" data-i18n-placeholder="constellationSearch" placeholder="Search countries" />
+        <div class="live-constellation-rooms" id="liveConstellationRooms" aria-label="Country chat rooms"></div>
+        <p class="live-constellation-privacy" data-i18n="constellationPrivacy">Only aggregate room counts are shown. No GPS or individual location is used.</p>
+      </div>
+    </section>
   </div>
 
   <div class="language-modal" id="languageModal" aria-modal="true" role="dialog" aria-labelledby="languageTitle">
@@ -4765,7 +5387,7 @@
         privacyText: 'Infinity Global Chat may process profile details, chat content, reports, and technical information needed to provide chat, moderation, authentication, and safety features. Do not share passwords, OTPs, banking details, or other sensitive information in chat. Information is handled through the services configured for this application and is not sold as a feature of Infinity Global Chat.',
         termsText: 'Use Infinity Global Chat lawfully and respectfully. Do not post scams, phishing links, malware, harassment, illegal content, or misleading information. You choose and submit links and are responsible for having permission to share them and for the content they point to. Linked media is hosted by external websites, is not uploaded by this app, and may be subject to those websites\' terms and privacy policies. Content may be reported, hidden, or removed when it violates these rules or creates a safety risk. No payment, reward, or income is guaranteed by using the app.',
         contactText: 'For safety reports, use the Report button on the relevant message or Speed Job posting. For other matters, contact the Infinity Global Chat administrator through the official channel used to provide this application. No unverified phone number, office address, or company registration details are provided here.',
-        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', accountLevelAria: 'Account level information', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', showQrTool: 'Show QR Code tool', showThemesTool: 'Show Themes tool', globalOnline: 'GLOBAL ONLINE', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
+        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', accountLevelAria: 'Account level information', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', openConstellation: '🌌 LIVE CONSTELLATION', constellationTitle: '🌌 Live Constellation', constellationIntro: 'Explore country chat rooms. Select a star to enter its room.', constellationLive: 'LIVE • Aggregate room-level presence', constellationUnavailable: 'Live counts unavailable. Room discovery is available; counts appear when realtime is connected.', constellationSearch: 'Search countries', constellationPrivacy: 'Only aggregate room counts are shown. No GPS or individual location is used.', constellationFeatured: 'Featured country stars', constellationOnline: '{count} online', constellationExplore: 'Explore room', constellationNoResults: 'No countries found.', globalOnline: 'GLOBAL ONLINE (SIMULATED)', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
       },
       ms: {
         languageTitle: '🌐 Bahasa', languageButton: '🌐 BAHASA', benefitApp: '✨ Manfaat Aplikasi', saveLink: 'Simpan Link', musicOn: 'MUZIK HIDUP', musicOff: 'MUZIK MATI', musicTapToStart: 'TEKAN UNTUK MUZIK', musicToggleLabel: 'Muzik latar', messageSoundOn: 'BUNYI SEMBANG HIDUP', messageSoundOff: 'BUNYI SEMBANG MATI', messageSoundToggleLabel: 'Bunyi mesej sembang', pushOn: 'NOTIFIKASI HIDUP', pushOff: 'NOTIFIKASI MATI', pushUnavailable: 'NOTIFIKASI TIADA', pushToggleLabel: 'Notifikasi di luar aplikasi', pushPermissionDenied: 'Benarkan notifikasi dalam tetapan pelayar untuk mengaktifkan push.', pushEnableFailed: 'Tidak dapat mengaktifkan notifikasi.', pushDisableFailed: 'Tidak dapat mematikan notifikasi.', pushEnabled: 'Notifikasi diaktifkan', pushDisabled: 'Notifikasi dimatikan', musicSongTwo: 'LAGU 2 · SUNO',
@@ -4797,7 +5419,7 @@
         privacyText: 'Infinity Global Chat mungkin memproses butiran profil, kandungan sembang, laporan dan maklumat teknikal yang diperlukan untuk menyediakan sembang, moderasi, pengesahan dan ciri keselamatan. Jangan kongsi kata laluan, OTP, maklumat bank atau maklumat sensitif lain dalam sembang. Maklumat dikendalikan melalui perkhidmatan yang dikonfigurasi untuk aplikasi ini dan tidak dijual sebagai ciri Infinity Global Chat.',
         termsText: 'Gunakan Infinity Global Chat secara sah dan hormat. Jangan siarkan penipuan, pautan phishing, malware, gangguan, kandungan haram atau maklumat mengelirukan. Anda memilih dan menghantar pautan serta bertanggungjawab memastikan anda mempunyai kebenaran untuk berkongsinya dan terhadap kandungan yang dipautkan. Media berpaut dihoskan oleh laman web luar, tidak dimuat naik oleh aplikasi ini dan mungkin tertakluk pada terma serta dasar privasi laman tersebut. Kandungan boleh dilaporkan, disembunyikan atau dibuang apabila melanggar peraturan atau menimbulkan risiko keselamatan. Penggunaan aplikasi ini tidak menjamin bayaran, ganjaran atau pendapatan.',
         contactText: 'Untuk laporan keselamatan, gunakan butang Lapor pada mesej atau iklan Speed Job yang berkaitan. Untuk perkara lain, hubungi pentadbir Infinity Global Chat melalui saluran rasmi yang menyediakan aplikasi ini. Tiada nombor telefon, alamat pejabat atau butiran pendaftaran syarikat yang tidak disahkan diberikan di sini.',
-        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', accountLevelAria: 'Maklumat level akaun', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
+        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', accountLevelAria: 'Maklumat level akaun', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', openConstellation: '🌌 BURUJ LANGSUNG', constellationTitle: '🌌 Buruj Langsung', constellationIntro: 'Terokai bilik sembang negara. Pilih bintang untuk masuk ke bilik tersebut.', constellationLive: 'LANGSUNG • Kehadiran agregat mengikut bilik', constellationUnavailable: 'Kiraan langsung tidak tersedia. Bilik masih boleh diterokai; kiraan akan muncul apabila realtime bersambung.', constellationSearch: 'Cari negara', constellationPrivacy: 'Hanya jumlah agregat setiap bilik dipaparkan. GPS atau lokasi individu tidak digunakan.', constellationFeatured: 'Bintang negara pilihan', constellationOnline: '{count} dalam talian', constellationExplore: 'Terokai bilik', constellationNoResults: 'Tiada negara ditemui.', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL (SIMULASI)', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
       }
     };
     const BASE_TRANSLATIONS = UI_TRANSLATIONS.en;
@@ -4889,6 +5511,7 @@
       if (document.getElementById('speedJobListScreen')?.classList.contains('active') && typeof renderCurrentSpeedJobs === 'function') renderCurrentSpeedJobs();
       if (typeof updateAuthUI === 'function') updateAuthUI();
       renderMessages();
+      if (typeof renderLiveConstellation === 'function') renderLiveConstellation();
       updateCurrentRoomHeader();
       updateRoomQuotaUI();
       updateDayCounter();
@@ -5172,6 +5795,7 @@
     const MESSAGE_TTL_HOURS = 24;        // auto expire older messages (client side)
     const MY_VIDEOS_PAGE_SIZE = 100;
     const MY_VIDEOS_PINNED_POSTS_KEY = 'my-videos-pinned-posts-v1';
+    const MY_VIDEOS_HIDDEN_POSTS_KEY = 'my-videos-hidden-posts-v1';
     const MY_VIDEO_LOCAL_MUSIC_DB_NAME = 'infinity_my_video_local_music_v1';
     const MY_VIDEO_LOCAL_MUSIC_META_STORE = 'tracks';
     const MY_VIDEO_LOCAL_MUSIC_FILE_STORE = 'files';
@@ -5203,7 +5827,19 @@
         return [];
       }
     }
+    function loadMyVideoHiddenPostIds() {
+      try {
+        const savedIds = JSON.parse(localStorage.getItem(MY_VIDEOS_HIDDEN_POSTS_KEY) || '[]');
+        return Array.isArray(savedIds)
+          ? savedIds.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128)
+          : [];
+      } catch (error) {
+        console.warn('Could not load locally hidden MyVideos posts:', error);
+        return [];
+      }
+    }
     let myVideoPinnedPostIds = new Set(loadMyVideoPinnedPostIds());
+    let myVideoHiddenPostIds = new Set(loadMyVideoHiddenPostIds());
     let myVideoOwnedIds = new Set();
     let myVideoPlaylists = [];
     let selectedMyVideoPlaylistId = '';
@@ -5211,10 +5847,12 @@
     let editingMyVideoId = null;
     let editingMyVideoImageCarousel = false;
     let myVideosCategory = 'long';
+    let myVideosShowHiddenOnly = false;
     let myVideosAutoScrollEnabled = localStorage.getItem('my-videos-auto-scroll') !== 'false';
     let myVideoViewerItems = [];
     let myVideoViewerIndex = 0;
     let myVideoViewerCategory = 'long';
+    let myVideoViewerShowHiddenOnly = false;
     let myVideoViewerSoundEnabled = localStorage.getItem('my-video-viewer-sound-enabled') !== 'false';
     let myVideoViewerControlsTimer = null;
     let myVideoViewerWheelAt = 0;
@@ -7623,6 +8261,7 @@
       renderThemeChoices();
       applyChatBackground();
       document.getElementById('quickThemeBtn')?.addEventListener('click', () => document.getElementById('themeModal')?.classList.add('active'));
+      document.getElementById('openLiveConstellationBtn')?.addEventListener('click', openLiveConstellation);
       document.getElementById('chooseChatBackgroundBtn')?.addEventListener('click', () => document.getElementById('chatBackgroundFile')?.click());
       document.getElementById('chatBackgroundFile')?.addEventListener('change', event => {
         const input = event.currentTarget;
@@ -7692,8 +8331,21 @@
       document.getElementById('myVideoPlaylistDeleteBtn')?.addEventListener('click', deleteMyVideoPlaylist);
       document.getElementById('myVideoViewerCloseBtn')?.addEventListener('click', closeMyVideoViewer);
       document.getElementById('myVideoViewerSoundBtn')?.addEventListener('click', toggleMyVideoViewerSound);
+      document.getElementById('myVideoViewerBack10Btn')?.addEventListener('click', () => seekMyVideoViewerTime(-10));
+      document.getElementById('myVideoViewerForward10Btn')?.addEventListener('click', () => seekMyVideoViewerTime(10));
+      document.getElementById('myVideoViewerHideBtn')?.addEventListener('click', () => {
+        const item = myVideoViewerItems[myVideoViewerIndex];
+        if (item) toggleMyVideoHiddenPost(item.id);
+      });
       document.getElementById('myVideoViewerPinBtn')?.addEventListener('click', event => {
         toggleMyVideoPinnedPost(event.currentTarget);
+      });
+      document.getElementById('myVideosHiddenToggle')?.addEventListener('click', () => {
+        myVideosShowHiddenOnly = !myVideosShowHiddenOnly;
+        const button = document.getElementById('myVideosHiddenToggle');
+        button?.setAttribute('aria-pressed', String(myVideosShowHiddenOnly));
+        if (button) button.textContent = myVideosShowHiddenOnly ? 'Hide list: On' : 'Hide list';
+        renderMyVideos();
       });
       document.getElementById('myVideoViewerAutoScrollBtn')?.addEventListener('click', () => {
         myVideosAutoScrollEnabled = !myVideosAutoScrollEnabled;
@@ -7861,6 +8513,51 @@
       button.textContent = `Auto-scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
     }
 
+    function updateMyVideoViewerHideButton() {
+      const button = document.getElementById('myVideoViewerHideBtn');
+      const item = myVideoViewerItems[myVideoViewerIndex];
+      if (!button) return;
+      const hidden = Boolean(item && myVideoHiddenPostIds.has(item.id));
+      button.setAttribute('aria-pressed', String(hidden));
+      button.textContent = hidden ? 'Unhide' : 'Hide';
+      button.setAttribute('aria-label', hidden ? 'Unhide this post' : 'Hide this post');
+    }
+
+    function updateMyVideoViewerSeekButtons() {
+      const backButton = document.getElementById('myVideoViewerBack10Btn');
+      const forwardButton = document.getElementById('myVideoViewerForward10Btn');
+      const video = document.getElementById('myVideoViewerFeed')
+        ?.children[myVideoViewerIndex]
+        ?.querySelector('video.my-video-viewer-video');
+      const canSeek = video instanceof HTMLVideoElement
+        && Number.isFinite(video.duration)
+        && video.seekable.length > 0;
+      if (backButton) {
+        backButton.hidden = !(video instanceof HTMLVideoElement);
+        backButton.disabled = !canSeek || video.currentTime <= video.seekable.start(0);
+      }
+      if (forwardButton) {
+        forwardButton.hidden = !(video instanceof HTMLVideoElement);
+        forwardButton.disabled = !canSeek
+          || video.currentTime >= video.seekable.end(video.seekable.length - 1);
+      }
+    }
+
+    function seekMyVideoViewerTime(offsetSeconds) {
+      const video = document.getElementById('myVideoViewerFeed')
+        ?.children[myVideoViewerIndex]
+        ?.querySelector('video.my-video-viewer-video');
+      if (!(video instanceof HTMLVideoElement) || !video.seekable.length) return;
+      const firstSeekableTime = video.seekable.start(0);
+      const lastSeekableTime = video.seekable.end(video.seekable.length - 1);
+      video.currentTime = Math.max(
+        firstSeekableTime,
+        Math.min(lastSeekableTime, video.currentTime + offsetSeconds)
+      );
+      updateMyVideoViewerSeekButtons();
+      showMyVideoViewerControls();
+    }
+
     function updateMyVideoViewerAutoReplayButton() {
       const button = document.getElementById('myVideoViewerAutoReplayBtn');
       if (!button) return;
@@ -7975,6 +8672,8 @@
       const item = myVideoViewerItems[myVideoViewerIndex];
       updateMyVideoViewerEmbedSwipeState();
       updateMyVideoViewerAutoReplayButton();
+      updateMyVideoViewerHideButton();
+      updateMyVideoViewerSeekButtons();
       const title = document.getElementById('myVideoViewerTitle');
       const position = document.getElementById('myVideoViewerPosition');
       const pinButton = document.getElementById('myVideoViewerPinBtn');
@@ -8190,9 +8889,14 @@
         return;
       }
       if (nextIndex < 0) return;
-      const feed = document.getElementById('myVideoViewerFeed');
-      feed?.children[nextIndex]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollMyVideoViewerToIndex(nextIndex, 'smooth');
       updateMyVideoViewerPosition(nextIndex);
+    }
+
+    function scrollMyVideoViewerToIndex(index, behavior = 'auto') {
+      const feed = document.getElementById('myVideoViewerFeed');
+      if (!feed) return;
+      feed.scrollTo({ top: index * feed.clientHeight, behavior });
     }
 
     async function playMyVideoViewerItem(index, token) {
@@ -8256,6 +8960,9 @@
           }
           updateMyVideoViewerSoundButton();
         });
+        ['durationchange', 'loadedmetadata', 'progress', 'seeked', 'timeupdate'].forEach(eventName => {
+          video.addEventListener(eventName, updateMyVideoViewerSeekButtons);
+        });
         video.addEventListener('ended', () => {
           video.pause();
           advanceMyVideoViewerAfterPlaybackEnded(video);
@@ -8299,12 +9006,11 @@
           await loadMoreMyVideos();
           if (sessionId !== myVideoViewerSessionId) return false;
           const existingIds = new Set(myVideoViewerItems.map(video => video.id));
-          const additions = myVideos.filter(video => {
-            const info = getMyVideoEmbedInfo(video.video_url);
-            return info
-              && matchesMyVideoViewerCategory(video, info, myVideoViewerCategory)
-              && !existingIds.has(video.id);
-          });
+          const additions = filterMyVideoViewerItems(
+            myVideos,
+            myVideoViewerCategory,
+            myVideoViewerShowHiddenOnly
+          ).filter(video => !existingIds.has(video.id));
           if (additions.length) {
             const feed = document.getElementById('myVideoViewerFeed');
             if (!feed) return false;
@@ -8350,11 +9056,9 @@
         return;
       }
       myVideoViewerCategory = category;
+      myVideoViewerShowHiddenOnly = myVideosShowHiddenOnly;
       const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
-      const viewerItems = sourceVideos.filter(video => {
-        const info = getMyVideoEmbedInfo(video.video_url);
-        return info && matchesMyVideoViewerCategory(video, info, category);
-      });
+      const viewerItems = filterMyVideoViewerItems(sourceVideos, category, myVideoViewerShowHiddenOnly);
       myVideoViewerItems = [
         ...viewerItems.filter(video => myVideoPinnedPostIds.has(video.id)),
         ...viewerItems.filter(video => !myVideoPinnedPostIds.has(video.id))
@@ -8375,7 +9079,9 @@
       viewer.classList.remove('embed-gesture-navigation');
       myVideoViewerPendingAdvance = false;
       closeMyVideoFloatingPlayer();
-      document.querySelectorAll('video.my-video-player.direct').forEach(video => video.pause());
+      document.querySelectorAll('video.my-video-player.direct').forEach(video => {
+        if (video.dataset.videoId !== videoId && !isMyVideoPictureInPicture(video)) video.pause();
+      });
       document.querySelectorAll('iframe.my-video-player').forEach(frame => {
         if (frame.hasAttribute('data-my-video-youtube-frame')) {
           stopMyVideoYoutubeFrame(frame);
@@ -8385,6 +9091,7 @@
         }
       });
       feed.innerHTML = myVideoViewerItems.map(renderMyVideoViewerSlide).join('');
+      feed.scrollTop = 0;
       bindMyVideoViewerSlideActions(feed);
 
       viewer.classList.add('active');
@@ -8393,8 +9100,9 @@
       updateMyVideoViewerSoundButton();
       updateMyVideoViewerAutoScrollButton();
       showMyVideoViewerControls();
+      scrollMyVideoViewerToIndex(myVideoViewerIndex);
       const initialSlide = feed.children[myVideoViewerIndex];
-      initialSlide?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      reuseMyVideoCardPlayer(videoId, initialSlide);
       updateMyVideoViewerPosition(myVideoViewerIndex);
       viewer.requestFullscreen?.().catch(error => console.warn('Native full screen unavailable; using full-screen viewer:', error));
     }
@@ -8428,6 +9136,24 @@
       myVideoActivePlayer = player;
       myVideoActiveCard = card;
       observeMyVideoPlayerCard(player);
+    }
+
+    function reuseMyVideoCardPlayer(videoId, slide) {
+      if (!slide) return;
+      const card = [...document.querySelectorAll('.my-video-card')]
+        .find(candidate => candidate.dataset.myVideoId === videoId);
+      const cardPlayer = card?.querySelector('video.my-video-player.direct');
+      const viewerPlayer = slide.querySelector('video.my-video-viewer-video');
+      if (!(cardPlayer instanceof HTMLVideoElement) || !(viewerPlayer instanceof HTMLVideoElement)
+        || isMyVideoPictureInPicture(cardPlayer)) return;
+
+      cardPlayer.className = 'my-video-viewer-media my-video-viewer-video';
+      cardPlayer.dataset.videoId = videoId;
+      cardPlayer.loop = localStorage.getItem(`my-video-loop:${videoId}`) === 'true';
+      cardPlayer.muted = !myVideoViewerSoundEnabled;
+      cardPlayer.preload = 'auto';
+      viewerPlayer.replaceWith(cardPlayer);
+      bindMyVideoViewerSlideActions(slide);
     }
 
     function closeMyVideoViewer() {
@@ -8884,6 +9610,15 @@
       return category === 'all' || getMyVideoCategory(video, embedInfo) === category;
     }
 
+    function filterMyVideoViewerItems(videos, category, showHiddenOnly) {
+      return videos.filter(video => {
+        const embedInfo = getMyVideoEmbedInfo(video.video_url);
+        return embedInfo
+          && matchesMyVideoViewerCategory(video, embedInfo, category)
+          && myVideoHiddenPostIds.has(video.id) === showHiddenOnly;
+      });
+    }
+
     function supportsMyVideoAutoReplay(embedInfo) {
       return ['direct-video', 'youtube', 'tiktok'].includes(embedInfo.provider);
     }
@@ -9250,6 +9985,7 @@
             <div class="my-video-playback-actions">
               <button type="button" class="my-video-pin" data-my-video-pin="${escapeHtml(video.id)}" data-my-video-title="${title}" aria-pressed="${isPinned}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${title}" title="${isPinned ? 'Unpin post' : 'Pin post'}">${isPinned ? '★' : '☆'}</button>
               ${supportsAutoReplay ? `<button type="button" class="my-video-loop" data-my-video-loop="${escapeHtml(video.id)}" aria-pressed="${autoReplayEnabled}" aria-label="Auto replay ${autoReplayEnabled ? 'on' : 'off'}">🔄 Auto replay ${autoReplayEnabled ? 'On' : 'Off'}</button>` : ''}
+              <button type="button" data-my-video-hide="${escapeHtml(video.id)}" aria-pressed="${myVideoHiddenPostIds.has(video.id)}">${myVideoHiddenPostIds.has(video.id) ? 'Unhide' : 'Hide'}</button>
               ${embedInfo.provider !== 'image' && embedInfo.provider !== 'external' ? `<button type="button" data-my-video-scroll="${escapeHtml(video.id)}">Scroll video</button>` : ''}
               ${embedInfo.provider === 'direct-video' ? '<button type="button" data-my-video-pip aria-label="Play in picture-in-picture">▣ PiP</button>' : ''}
             </div>
@@ -9946,7 +10682,9 @@
       const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
       const filteredVideos = sourceVideos.filter(video => {
         const embedInfo = getMyVideoEmbedInfo(video.video_url);
-        return embedInfo && (myVideosCategory === 'all' || getMyVideoCategory(video, embedInfo) === myVideosCategory);
+        return embedInfo
+          && myVideoHiddenPostIds.has(video.id) === myVideosShowHiddenOnly
+          && (myVideosCategory === 'all' || getMyVideoCategory(video, embedInfo) === myVideosCategory);
       });
       const categoryVideos = [
         ...filteredVideos.filter(video => myVideoPinnedPostIds.has(video.id)),
@@ -9954,8 +10692,10 @@
       ];
       if (!categoryVideos.length) {
         const emptyMessage = sourceVideos.length
-          ? myVideosCategory === 'all'
-            ? 'No posts in this section yet.'
+          ? myVideosShowHiddenOnly
+            ? 'No hidden posts in this category.'
+            : myVideosCategory === 'all'
+              ? 'No posts in this section yet.'
             : `No ${myVideosCategory === 'image' ? 'images' : `${myVideosCategory} videos`} in this section yet.`
           : selectedMyVideoPlaylistId
             ? 'This playlist is empty. Save posts from All posts to add them here.'
@@ -9981,6 +10721,59 @@
         showToast('Could not save this pin on the device.');
         return false;
       }
+    }
+
+    function toggleMyVideoHiddenPost(videoId) {
+      if (!videoId) return;
+      const wasHidden = myVideoHiddenPostIds.has(videoId);
+      const nextHiddenIds = new Set(myVideoHiddenPostIds);
+      if (wasHidden) nextHiddenIds.delete(videoId);
+      else nextHiddenIds.add(videoId);
+      try {
+        localStorage.setItem(MY_VIDEOS_HIDDEN_POSTS_KEY, JSON.stringify([...nextHiddenIds]));
+      } catch (error) {
+        console.error('Could not save locally hidden MyVideos posts:', error);
+        showToast('Could not save this hide setting on the device.');
+        return;
+      }
+
+      myVideoHiddenPostIds = nextHiddenIds;
+      renderMyVideos();
+      if (document.getElementById('myVideoViewer')?.classList.contains('active')) {
+        refreshMyVideoViewerAfterHide(videoId);
+      }
+    }
+
+    function refreshMyVideoViewerAfterHide(videoId) {
+      const feed = document.getElementById('myVideoViewerFeed');
+      if (!feed) return;
+      const previousIndex = myVideoViewerIndex;
+      const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
+      const filteredVideos = filterMyVideoViewerItems(
+        sourceVideos,
+        myVideoViewerCategory,
+        myVideoViewerShowHiddenOnly
+      );
+      const viewerItems = [
+        ...filteredVideos.filter(video => myVideoPinnedPostIds.has(video.id)),
+        ...filteredVideos.filter(video => !myVideoPinnedPostIds.has(video.id))
+      ];
+      if (!viewerItems.length) {
+        closeMyVideoViewer();
+        return;
+      }
+
+      myVideoViewerItems = viewerItems;
+      const itemIndex = viewerItems.findIndex(video => video.id === videoId);
+      myVideoViewerIndex = itemIndex >= 0
+        ? itemIndex
+        : Math.min(previousIndex, viewerItems.length - 1);
+      myVideoViewerPlaybackToken += 1;
+      feed.innerHTML = viewerItems.map(renderMyVideoViewerSlide).join('');
+      feed.scrollTop = 0;
+      bindMyVideoViewerSlideActions(feed);
+      scrollMyVideoViewerToIndex(myVideoViewerIndex);
+      updateMyVideoViewerPosition(myVideoViewerIndex);
     }
 
     function reorderMyVideoCards(feed) {
@@ -10032,6 +10825,9 @@
       bindMyVideoYoutubePreviews(container);
       prepareMyVideoDirectPlayers(container);
       bindMyVideoPinnedButtons(container);
+      container.querySelectorAll('[data-my-video-hide]').forEach(button => {
+        button.addEventListener('click', () => toggleMyVideoHiddenPost(button.dataset.myVideoHide));
+      });
       container.querySelectorAll('[data-my-video-carousel]').forEach(carousel => {
         const track = carousel.querySelector('.my-video-image-track');
         track?.addEventListener('scroll', () => updateMyVideoImageCarousel(carousel), { passive: true });
@@ -10865,6 +11661,94 @@
 
     function getPresenceCount(room) {
       return Number(presenceCounts[room] || 0);
+    }
+
+    const CONSTELLATION_FEATURED_LIMIT = 12;
+    let liveConstellationReturnFocus = null;
+
+    function hasLiveConstellationPresence() {
+      const presenceChannel = presenceChannels.get('online-presence:global');
+      return Boolean(currentPresenceRoom && presenceChannel && typeof presenceChannel.presenceState === 'function');
+    }
+
+    function renderLiveConstellation() {
+      const modal = document.getElementById('liveConstellationModal');
+      if (!modal?.classList.contains('active')) return;
+
+      const status = document.getElementById('liveConstellationStatus');
+      const stars = document.getElementById('liveConstellationStars');
+      const rooms = document.getElementById('liveConstellationRooms');
+      const search = document.getElementById('liveConstellationSearch');
+      if (!status || !stars || !rooms || !search) return;
+
+      const liveAvailable = hasLiveConstellationPresence();
+      status.textContent = t(liveAvailable ? 'constellationLive' : 'constellationUnavailable');
+      status.classList.toggle('unavailable', !liveAvailable);
+
+      const searchTerm = search.value.trim().toLocaleLowerCase();
+      const filteredChannels = CHANNELS.filter(channel =>
+        `${channel.name} ${channel.id}`.toLocaleLowerCase().includes(searchTerm)
+      );
+      const sortChannels = (left, right) => {
+        if (liveAvailable) {
+          const countDifference = getPresenceCount(right.id) - getPresenceCount(left.id);
+          if (countDifference) return countDifference;
+        }
+        return Number(pinnedCountryIds.has(right.id)) - Number(pinnedCountryIds.has(left.id)) ||
+          Number(right.id === currentRoom) - Number(left.id === currentRoom) ||
+          left.name.localeCompare(right.name);
+      };
+      const sortedChannels = filteredChannels.slice().sort(sortChannels);
+      const numberFormat = new Intl.NumberFormat(currentLanguage);
+      const getRoomCountLabel = channel => liveAvailable
+        ? t('constellationOnline', { count: numberFormat.format(getPresenceCount(channel.id)) })
+        : t('constellationExplore');
+      const renderRoomButton = channel => `
+        <button type="button" class="live-constellation-room" data-constellation-room="${escapeHtml(channel.id)}" aria-label="${escapeHtml(t('joinRoom', { room: channel.name }))}">
+          <span class="live-constellation-room-name">${escapeHtml(channel.flag)} ${escapeHtml(channel.name)}</span>
+          <span class="live-constellation-room-count">${escapeHtml(getRoomCountLabel(channel))}</span>
+        </button>
+      `;
+
+      if (!sortedChannels.length) {
+        stars.innerHTML = '';
+        rooms.innerHTML = `<p class="live-constellation-empty">${escapeHtml(t('constellationNoResults'))}</p>`;
+        return;
+      }
+
+      stars.innerHTML = sortedChannels.slice(0, CONSTELLATION_FEATURED_LIMIT).map(channel => {
+        return `
+          <button type="button" class="live-constellation-star" data-constellation-room="${escapeHtml(channel.id)}" aria-label="${escapeHtml(t('joinRoom', { room: channel.name }))}">
+            <span class="live-constellation-star-icon" aria-hidden="true">✦</span>
+            <span class="live-constellation-star-copy">
+              <span class="live-constellation-star-name">${escapeHtml(channel.flag)} ${escapeHtml(channel.name)}</span>
+              <span class="live-constellation-star-count">${escapeHtml(getRoomCountLabel(channel))}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+      rooms.innerHTML = sortedChannels.map(renderRoomButton).join('');
+    }
+
+    function openLiveConstellation() {
+      const modal = document.getElementById('liveConstellationModal');
+      if (!modal) return;
+      liveConstellationReturnFocus = document.activeElement;
+      const search = document.getElementById('liveConstellationSearch');
+      if (search) search.value = '';
+      modal.classList.add('active');
+      renderLiveConstellation();
+      search?.focus();
+    }
+
+    function closeLiveConstellation(restoreFocus = true) {
+      const modal = document.getElementById('liveConstellationModal');
+      if (!modal?.classList.contains('active')) return;
+      modal.classList.remove('active');
+      if (restoreFocus && liveConstellationReturnFocus instanceof HTMLElement) {
+        liveConstellationReturnFocus.focus({ preventScroll: true });
+      }
+      liveConstellationReturnFocus = null;
     }
 
     function updateGlobalPresenceUI(excludedDeviceId = null) {
@@ -13121,6 +14005,7 @@
       CHANNELS.forEach(channel => { presenceCounts[channel.id] = roomDeviceIds[channel.id].size; });
       updateCurrentRoomHeader();
       updateRoomPresenceUI(excludedDeviceId);
+      renderLiveConstellation();
     }
 
     function ensurePresenceChannel() {
@@ -13497,9 +14382,39 @@
         closeCountryPicker();
       }
     });
+    document.getElementById('closeLiveConstellationBtn')?.addEventListener('click', () => closeLiveConstellation());
+    document.getElementById('liveConstellationModal')?.addEventListener('click', event => {
+      if (event.target?.id === 'liveConstellationModal') closeLiveConstellation();
+    });
+    document.getElementById('liveConstellationSearch')?.addEventListener('input', renderLiveConstellation);
+    ['liveConstellationStars', 'liveConstellationRooms'].forEach(containerId => {
+      document.getElementById(containerId)?.addEventListener('click', event => {
+        const roomButton = event.target instanceof Element
+          ? event.target.closest('[data-constellation-room]')
+          : null;
+        const room = roomButton?.dataset.constellationRoom;
+        if (!room || !CHANNELS_BY_ID[room]) return;
+        closeLiveConstellation(false);
+        switchRoom(room);
+      });
+    });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         closeCountryPicker();
+        closeLiveConstellation();
+      }
+      const constellationModal = document.getElementById('liveConstellationModal');
+      if (event.key === 'Tab' && constellationModal?.classList.contains('active')) {
+        const focusable = constellationModal.querySelectorAll('button:not([disabled]), input:not([disabled])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
       }
     });
 
@@ -14288,7 +15203,97 @@
 
     const splashScreen = document.getElementById('splashScreen');
     const appRoot = document.getElementById('app');
+    const igcAdOverlay = document.getElementById('igcAdOverlay');
+    let igcAdActive = false;
+    let igcAdTourTimer = null;
+    let igcAdTourIndex = 0;
+    const igcAdTour = [
+      { screen: 'public-chat', stage: 'Global Chat · Live application' },
+      { screen: 'countries', stage: `Country channels · ${CHANNELS.length} destinations` },
+      { screen: 'chat-now', stage: 'Live room · Real application interface' },
+      { screen: 'my-videos', stage: 'MyVideos · Live application feed' },
+      { screen: 'speed-job', stage: 'Speed Job · Live application board' }
+    ];
     let welcomeGreetingScheduled = false;
+
+    function showIgcAdTourStep(index) {
+      const step = igcAdTour[index];
+      if (!step || !appRoot) return;
+
+      document.getElementById('countryPickerModal')?.classList.remove('active');
+      document.getElementById('speedJobModal')?.classList.remove('active');
+      appRoot.classList.add('igc-ad-camera');
+      appRoot.dataset.adTour = step.screen === 'chat-now' ? 'people' : step.screen;
+      document.getElementById('igcAdStageLabel').textContent = step.stage;
+
+      switchScreen('public-chat');
+      if (step.screen === 'countries') {
+        document.getElementById('countryPickerModal')?.classList.add('active');
+      } else if (step.screen === 'chat-now') {
+        switchScreen('chat-now');
+      } else if (step.screen === 'my-videos') {
+        switchScreen('my-videos');
+        refreshMyVideosView().catch(error => console.error('MyVideos ad preview failed:', error));
+      } else if (step.screen === 'speed-job') {
+        document.getElementById('speedJobModal')?.classList.add('active');
+        renderPublicListingCatalog().catch(error => console.error('Speed Job ad preview failed:', error));
+      }
+    }
+
+    function enterGlobalChatFromAd() {
+      if (!igcAdActive) return;
+      igcAdActive = false;
+      window.clearInterval(igcAdTourTimer);
+      igcAdTourTimer = null;
+      document.getElementById('countryPickerModal')?.classList.remove('active');
+      document.getElementById('speedJobModal')?.classList.remove('active');
+      appRoot?.classList.remove('igc-ad-camera');
+      appRoot?.removeAttribute('data-ad-tour');
+      if (appRoot) {
+        appRoot.inert = false;
+        appRoot.removeAttribute('aria-hidden');
+      }
+      igcAdOverlay?.classList.remove('active');
+      igcAdOverlay?.setAttribute('aria-hidden', 'true');
+      switchScreen('public-chat');
+    }
+
+    function startIgcFullscreenAd() {
+      if (igcAdActive || !igcAdOverlay || !appRoot) return;
+      igcAdActive = true;
+      igcAdTourIndex = 0;
+      appRoot.inert = true;
+      appRoot.setAttribute('aria-hidden', 'true');
+      igcAdOverlay.classList.add('active');
+      igcAdOverlay.setAttribute('aria-hidden', 'false');
+      showIgcAdTourStep(igcAdTourIndex);
+      document.getElementById('igcAdCloseBtn')?.focus({ preventScroll: true });
+    }
+
+    igcAdOverlay?.addEventListener('click', event => {
+      if (event.target.closest('#igcAdCloseBtn')) return;
+      enterGlobalChatFromAd();
+    });
+    document.getElementById('igcAdCloseBtn')?.addEventListener('click', event => {
+      event.stopPropagation();
+      enterGlobalChatFromAd();
+    });
+    document.addEventListener('keydown', event => {
+      if (!igcAdActive) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        enterGlobalChatFromAd();
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        const closeButton = document.getElementById('igcAdCloseBtn');
+        const enterButton = document.getElementById('igcAdEnterBtn');
+        const nextButton = event.shiftKey
+          ? document.activeElement === closeButton ? enterButton : closeButton
+          : document.activeElement === enterButton ? closeButton : enterButton;
+        nextButton?.focus({ preventScroll: true });
+      }
+      event.stopPropagation();
+    }, true);
 
     function speakWelcomeGreeting() {
       const speech = window.speechSynthesis;
@@ -14321,6 +15326,7 @@
         welcomeGreetingScheduled = true;
         setTimeout(speakWelcomeGreeting, 700);
       }
+      window.setTimeout(startIgcFullscreenAd, 350);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
