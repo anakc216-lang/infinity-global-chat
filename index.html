@@ -4171,6 +4171,7 @@
     .my-video-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
     .my-video-floating-controls [data-my-video-float-drag] { cursor: grab; touch-action: none; }
     .my-video-floating-controls [data-my-video-float-drag]:active { cursor: grabbing; }
+    .my-video-floating-resize { position: absolute; right: 2px; bottom: 2px; z-index: 3; width: 26px; height: 26px; border: 1px solid #ffffff99; border-radius: 7px; background: linear-gradient(135deg, transparent 42%, #ffffff99 43% 49%, transparent 50% 62%, #ffffff99 63% 69%, transparent 70%), #15151bcc; color: #fff; font-size: 0; cursor: nwse-resize; touch-action: none; }
     .my-video-player.image { height: auto; max-height: 70vh; aspect-ratio: auto; object-fit: contain; background: #111; }
     .my-video-image-carousel { min-width: 0; background: #111; }
     .my-video-image-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; }
@@ -9718,6 +9719,7 @@
     let myVideoCardVisibilityObserver = null;
     let myVideoDirectPreloadObserver = null;
     let myVideoDragState = null;
+    let myVideoResizeState = null;
 
     function getMyVideoYoutubeAutoplayUrl(embedInfo, loopEnabled, muted = true) {
       const url = new URL(getMyVideoPlayerUrl(embedInfo, loopEnabled));
@@ -9762,11 +9764,15 @@
       else record.media.remove();
       record.placeholder.remove();
       record.controls.remove();
+      record.resizeHandle.remove();
       record.media.classList.remove('my-video-is-floating', 'my-video-media-short');
       record.media.style.removeProperty('left');
       record.media.style.removeProperty('top');
       record.media.style.removeProperty('right');
       record.media.style.removeProperty('bottom');
+      record.media.style.removeProperty('width');
+      record.media.style.removeProperty('height');
+      record.media.style.removeProperty('aspect-ratio');
       record.card.classList.remove('has-my-video-floating');
       myVideoFloatingPlayerRecord = null;
       if (myVideoActivePlayer === record.player) {
@@ -9790,11 +9796,20 @@
       const controls = document.createElement('div');
       controls.className = 'my-video-floating-controls';
       controls.innerHTML = '<button type="button" data-my-video-float-drag aria-label="Move floating video">⋮⋮</button><button type="button" data-my-video-float-close aria-label="Close floating video">×</button>';
+      const resizeHandle = document.createElement('button');
+      resizeHandle.type = 'button';
+      resizeHandle.className = 'my-video-floating-resize';
+      resizeHandle.dataset.myVideoFloatResize = '';
+      resizeHandle.setAttribute('aria-label', 'Resize floating video');
       media.append(controls);
+      media.append(resizeHandle);
       media.classList.add('my-video-is-floating');
+      media.style.width = `${rect.width}px`;
+      media.style.height = `${rect.height}px`;
+      media.style.aspectRatio = 'auto';
       if (player.classList.contains('short')) media.classList.add('my-video-media-short');
       card.classList.add('has-my-video-floating');
-      myVideoFloatingPlayerRecord = { media, player, card, placeholder, controls };
+      myVideoFloatingPlayerRecord = { media, player, card, placeholder, controls, resizeHandle };
       document.body.append(media);
     }
 
@@ -9974,7 +9989,46 @@
       event.preventDefault();
     }, true);
 
+    document.addEventListener('pointerdown', event => {
+      const handle = event.target.closest?.('[data-my-video-float-resize]');
+      if (!handle || !myVideoFloatingPlayerRecord) return;
+      const media = myVideoFloatingPlayerRecord.media;
+      const rect = media.getBoundingClientRect();
+      myVideoResizeState = {
+        media,
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        width: rect.width,
+        height: rect.height,
+        left: rect.left,
+        top: rect.top
+      };
+      handle.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
+    }, true);
+
     document.addEventListener('pointermove', event => {
+      if (myVideoResizeState && event.pointerId === myVideoResizeState.pointerId) {
+        const { media, x, y, width, height, left, top } = myVideoResizeState;
+        const ratio = width / height;
+        const scaleDelta = ((event.clientX - x) + (event.clientY - y)) / (width + height);
+        const maximumScale = Math.max(0.1, Math.min(
+          (window.innerWidth - 16) / width,
+          (window.innerHeight - 16) / height
+        ));
+        const minimumScale = Math.min(maximumScale, Math.max(140 / width, 90 / height));
+        const scale = Math.min(maximumScale, Math.max(minimumScale, 1 + scaleDelta));
+        const nextWidth = width * scale;
+        const nextHeight = nextWidth / ratio;
+        media.style.width = `${nextWidth}px`;
+        media.style.height = `${nextHeight}px`;
+        media.style.left = `${Math.max(8, Math.min(left, window.innerWidth - 8 - nextWidth))}px`;
+        media.style.top = `${Math.max(8, Math.min(top, window.innerHeight - 8 - nextHeight))}px`;
+        media.style.right = 'auto';
+        media.style.bottom = 'auto';
+        return;
+      }
       if (!myVideoDragState || event.pointerId !== myVideoDragState.pointerId) return;
       const { media, x, y, left, top } = myVideoDragState;
       const rect = media.getBoundingClientRect();
@@ -9986,8 +10040,14 @@
       media.style.bottom = 'auto';
     }, { passive: true });
 
-    document.addEventListener('pointerup', () => { myVideoDragState = null; });
-    document.addEventListener('pointercancel', () => { myVideoDragState = null; });
+    document.addEventListener('pointerup', () => {
+      myVideoDragState = null;
+      myVideoResizeState = null;
+    });
+    document.addEventListener('pointercancel', () => {
+      myVideoDragState = null;
+      myVideoResizeState = null;
+    });
 
     function renderMyVideoCard(video, order = 0) {
       const embedInfo = getMyVideoEmbedInfo(video.video_url);
