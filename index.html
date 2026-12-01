@@ -1326,9 +1326,6 @@
       gap: 10px;
       margin-bottom: 8px;
     }
-    .account-level-stack { display: grid; justify-items: start; flex: 0 0 auto; }
-    .account-level-row { display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; }
-    .account-level-row .account-level-badge { flex: 0 0 auto; width: max-content; }
     .service-plan-notice-button { flex: 0 0 auto; border: 1px solid rgba(101,215,208,.55); border-radius: 7px; background: rgba(101,215,208,.12); color: #b9fffa; padding: 5px 6px; font-size: 9px; font-weight: 800; cursor: pointer; }
     .service-plan-notice-button:hover, .service-plan-notice-button:focus-visible { background: rgba(101,215,208,.22); outline: 2px solid rgba(101,215,208,.35); outline-offset: 2px; }
 
@@ -1393,27 +1390,6 @@
     .install-metrics-item strong {
       color: var(--gold-strong);
       font-variant-numeric: tabular-nums;
-    }
-
-    .account-level-badge {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      overflow: hidden;
-      padding: 5px 9px;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #9b8b6a, #fff2b2, #9b8b6a) border-box;
-      background-size: 100% 100%, 220% 100%;
-      color: var(--text);
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1.1;
-      white-space: nowrap;
-      isolation: isolate;
-      cursor: pointer;
     }
 
     .app-logo-wrap {
@@ -1516,28 +1492,6 @@
       margin-top: 0;
     }
 
-    .account-level-badge::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
-      transform: translateX(-120%);
-      animation: levelShimmer 4s ease-in-out infinite;
-      opacity: .45;
-    }
-
-    .account-level-badge.tier-enhanced { background-size: 100% 100%, 240% 100%; background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #4e8ea8, #d7fbff, #4e8ea8) border-box; }
-    .account-level-badge.tier-advanced { background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #8066c2, #f1d6ff, #8066c2) border-box; }
-    .account-level-badge.tier-elite { background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #a56c2c, #fff0a6, #a56c2c) border-box; box-shadow: 0 0 12px rgba(241,208,138,.18); }
-    .account-level-badge.tier-prestige { background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #a52d68, #ffd0e8, #38c8c0, #a52d68) border-box; box-shadow: 0 0 15px rgba(218,92,166,.2); }
-    .account-level-badge.tier-legendary { background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #1f8f9f, #f8e59a, #a456d7, #1f8f9f) border-box; box-shadow: 0 0 17px rgba(84,184,216,.22); }
-    .account-level-badge.tier-infinity { background-image: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, linear-gradient(110deg, #e65c8d, #65d7d0, #f5d77e, #8a6bff, #e65c8d) border-box; background-size: 100% 100%, 300% 100%; box-shadow: 0 0 20px rgba(101,215,208,.25); }
-
-    @keyframes levelShimmer { 0%, 55% { transform: translateX(-120%); } 80%, 100% { transform: translateX(120%); } }
-    @media (prefers-reduced-motion: reduce) { .account-level-badge::after { animation: none; display: none; } }
-    .profile-level { margin: 8px auto 12px; }
-    .msg-level-badge { margin-inline-start: 5px; vertical-align: middle; }
     .msg-bot-badge {
       display: inline-block;
       margin-inline-start: 5px;
@@ -1632,12 +1586,6 @@
     .app-review-submit:disabled { opacity: .55; cursor: wait; }
     .app-review-thanks { display: none; margin-top: 10px; color: #80d69a; font-size: 12px; font-weight: 800; text-align: center; }
     .app-review-thanks.visible { display: block; }
-    .avatar-level-tier-enhanced { box-shadow: 0 0 0 2px rgba(84,184,216,.55); }
-    .avatar-level-tier-advanced { box-shadow: 0 0 0 2px rgba(155,112,224,.7), 0 0 12px rgba(155,112,224,.25); }
-    .avatar-level-tier-elite { box-shadow: 0 0 0 2px rgba(241,208,138,.8), 0 0 14px rgba(241,208,138,.3); }
-    .avatar-level-tier-prestige { box-shadow: 0 0 0 2px rgba(218,92,166,.8), 0 0 16px rgba(218,92,166,.3); }
-    .avatar-level-tier-legendary, .avatar-level-tier-infinity { box-shadow: 0 0 0 2px rgba(101,215,208,.85), 0 0 18px rgba(101,215,208,.35); }
-    @media (prefers-reduced-motion: reduce) { .avatar-level-tier-legendary, .avatar-level-tier-infinity { box-shadow: 0 0 0 2px rgba(101,215,208,.85); } }
 
     .brand-title-stack {
       display: flex;
@@ -4450,10 +4398,7 @@
               <span class="app-logo-badge" id="homeAppBadge" aria-live="polite">0</span>
             </div>
           </div>
-          <div class="account-level-stack">
-            <div class="account-level-row"><div class="account-level-badge" id="accountLevelBadge" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Account level information" data-i18n-aria-label="accountLevelAria">✦ LV. 1</div></div>
-          </div>
-          <div class="day-counter" id="dayCounter" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Current app day" data-i18n-aria-label="currentAppDay">Day 1</div>
+          <div class="day-counter" id="dayCounter" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Current app day" data-i18n-aria-label="currentAppDay">Level Day 1</div>
         </div>
 
         <audio id="backgroundMusicAudio" src="./res/Vengeance%20of%20the%20Virtuoso.mp3" loop preload="metadata" aria-hidden="true"></audio>
@@ -4572,7 +4517,6 @@
           <button type="button" id="chooseProfilePictureBtn">Choose profile photo</button>
           <button type="button" id="removeProfilePictureBtn">Remove photo</button>
         </div>
-        <div class="account-level-badge profile-level" id="profileLevelBadge" aria-label="Account level">✦ LEVEL 1</div>
 
         <div class="profile-label" data-i18n="username">Username</div>
         <input type="text" class="profile-input" id="usernameInput" maxlength="20" />
@@ -4903,7 +4847,6 @@
     <div class="user-profile-dialog">
       <div class="avatar-preview" id="userProfileAvatar">😎</div>
       <h3 class="user-profile-name" id="userProfileName"></h3>
-      <div class="account-level-badge" id="userProfileLevel">✦ LEVEL 1</div>
       <button type="button" class="user-profile-close" id="userProfileCloseBtn" data-i18n="close">Close</button>
     </div>
   </div>
@@ -4925,28 +4868,14 @@
 
   <div class="app-day-modal" id="appDayModal" aria-modal="true" role="dialog" aria-labelledby="appDayTitle">
     <div class="app-day-dialog">
-      <h3 id="appDayTitle" data-i18n="appDayTitle">Infinity Chat Day</h3>
+      <h3 id="appDayTitle" data-i18n="appDayTitle">Infinity Chat Level Day</h3>
       <p data-i18n="appDayEstablished">Infinity Chat was officially established and launched on 31 August 2026.</p>
-      <div class="app-day-current" id="appDayCurrent">Day 1</div>
-      <p data-i18n="appDayExplanation">Each new calendar date increases the official application Day according to your device's local date.</p>
+      <div class="app-day-current" id="appDayCurrent">Level Day 1</div>
+      <p data-i18n="appDayExplanation">Each new calendar date increases the official application Level Day according to your device's local date.</p>
       <button type="button" class="user-profile-close" id="appDayCloseBtn" data-i18n="close">Close</button>
     </div>
   </div>
 
-  <div class="level-info-modal" id="levelInfoModal" aria-modal="true" role="dialog" aria-labelledby="levelInfoTitle">
-    <div class="level-info-dialog">
-      <div class="level-info-header">
-        <h3 id="levelInfoTitle" data-i18n="accountLevelTitle">Account Level</h3>
-        <div class="level-info-pill" id="levelInfoPill">LV. 1</div>
-      </div>
-      <div class="level-info-body">
-        <p data-i18n="accountLevelIntro">Your account level increases automatically after each day passes.</p>
-        <p data-i18n="accountLevelNoAction">No action is required from you. This system is based on your profile date, not the application Day.</p>
-        <div class="level-info-note" data-i18n="accountLevelUpdated">Your level updates automatically whenever a new day begins and continues to grow throughout your use of the app.</div>
-      </div>
-      <button type="button" class="level-info-close" id="levelInfoCloseBtn" data-i18n="close">Close</button>
-    </div>
-  </div>
 
   <button class="speed-job-fab" id="speedJobFab" type="button" aria-label="Open Speed Job" data-i18n-aria-label="speedJobMenu">⚡ SPEED JOB</button>
 
@@ -5371,7 +5300,7 @@
         profileNote: 'Free to edit and save.',
         searchCountry: 'Search country', close: 'Close', back: 'Back', loading: 'Loading...',
         translationUnavailable: 'Translation is temporarily unavailable', translationFailed: 'Translation failed',
-        messageSent: 'Message sent', messageUpdated: 'Message updated', loggedOut: 'Logged out', copyLink: 'Copy', accountLevelTitle: 'Account Level', accountLevelIntro: 'Your account level increases automatically after each day passes.', accountLevelNoAction: 'No action is required from you. This system is based on your profile date, not the application Day.', accountLevelUpdated: 'Your level updates automatically whenever a new day begins and continues to grow throughout your use of the app.', appDayLabel: 'Day', appDayTitle: 'Infinity Chat Day', appDayEstablished: 'Infinity Chat was officially established and launched on 31 August 2026.', appDayExplanation: "Each new calendar date increases the official application Day according to your device's local date.",
+        messageSent: 'Message sent', messageUpdated: 'Message updated', loggedOut: 'Logged out', copyLink: 'Copy', appDayLabel: 'Level Day', appDayTitle: 'Infinity Chat Level Day', appDayEstablished: 'Infinity Chat was officially established and launched on 31 August 2026.', appDayExplanation: "Each new calendar date increases the official application Level Day according to your device's local date.",
         saveChatTitle: 'Save Infinity Global Chat', saveChatText: '🔗 SHARE WITH YOUR FRIENDS\n\nShare the Infinity Global Chat link with your friends and invite them to join!\n\n📲 Share. Invite. Connect.',
         benefitTitle: '🚀 Benefit App', benefitLead: 'Grow your audience through the Global Chat community.', benefitIntro: 'Share your promotional links in the chat and introduce your content to users from different countries.', headerSocialMedia: 'Social Media', openSocialMediaLinks: 'Open social media links', shopLabel: 'Shop', benefitIncomeNote: 'Purchases do not guarantee income. Earnings, if any, vary and are not unlimited or assured.', benefitPromote: 'What you can promote:',
         benefitYoutube: '▶️ YouTube — share your channel or videos to help gain viewers and subscribers.', benefitTiktok: '🎵 TikTok — promote your videos or profile.', benefitInstagram: '📸 Instagram — share your profile, posts or content.', benefitFacebook: '📘 Facebook — promote your page, group or content.', benefitWebsite: '🌐 Website / Blog — increase exposure and traffic.', benefitGaming: '🎮 Gaming — promote your channel, stream or gaming community.', benefitBusiness: '💼 Business — promote your products, services or online store.', benefitCommunity: '👥 Community — share your Telegram, Discord or community.', benefitCreator: '🎨 Creator — promote your portfolio, work and personal brand.', benefitApps: '📱 Apps — share your application or project.',
@@ -5388,7 +5317,7 @@
         privacyText: 'Infinity Global Chat may process profile details, chat content, reports, and technical information needed to provide chat, moderation, authentication, and safety features. Do not share passwords, OTPs, banking details, or other sensitive information in chat. Information is handled through the services configured for this application and is not sold as a feature of Infinity Global Chat.',
         termsText: 'Use Infinity Global Chat lawfully and respectfully. Do not post scams, phishing links, malware, harassment, illegal content, or misleading information. You choose and submit links and are responsible for having permission to share them and for the content they point to. Linked media is hosted by external websites, is not uploaded by this app, and may be subject to those websites\' terms and privacy policies. Content may be reported, hidden, or removed when it violates these rules or creates a safety risk. No payment, reward, or income is guaranteed by using the app.',
         contactText: 'For safety reports, use the Report button on the relevant message or Speed Job posting. For other matters, contact the Infinity Global Chat administrator through the official channel used to provide this application. No unverified phone number, office address, or company registration details are provided here.',
-        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', accountLevelAria: 'Account level information', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', openConstellation: '🌌 LIVE CONSTELLATION', constellationTitle: '🌌 Live Constellation', constellationIntro: 'Explore country chat rooms. Select a star to enter its room.', constellationLive: 'LIVE • Aggregate room-level presence', constellationUnavailable: 'Live counts unavailable. Room discovery is available; counts appear when realtime is connected.', constellationSearch: 'Search countries', constellationPrivacy: 'Only aggregate room counts are shown. No GPS or individual location is used.', constellationFeatured: 'Featured country stars', constellationOnline: '{count} online', constellationExplore: 'Explore room', constellationNoResults: 'No countries found.', globalOnline: 'GLOBAL ONLINE (SIMULATED)', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
+        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', openConstellation: '🌌 LIVE CONSTELLATION', constellationTitle: '🌌 Live Constellation', constellationIntro: 'Explore country chat rooms. Select a star to enter its room.', constellationLive: 'LIVE • Aggregate room-level presence', constellationUnavailable: 'Live counts unavailable. Room discovery is available; counts appear when realtime is connected.', constellationSearch: 'Search countries', constellationPrivacy: 'Only aggregate room counts are shown. No GPS or individual location is used.', constellationFeatured: 'Featured country stars', constellationOnline: '{count} online', constellationExplore: 'Explore room', constellationNoResults: 'No countries found.', globalOnline: 'GLOBAL ONLINE (SIMULATED)', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
       },
       ms: {
         languageTitle: '🌐 Bahasa', languageButton: '🌐 BAHASA', benefitApp: '✨ Manfaat Aplikasi', saveLink: 'Simpan Link', musicOn: 'MUZIK HIDUP', musicOff: 'MUZIK MATI', musicTapToStart: 'TEKAN UNTUK MUZIK', musicToggleLabel: 'Muzik latar', messageSoundOn: 'BUNYI SEMBANG HIDUP', messageSoundOff: 'BUNYI SEMBANG MATI', messageSoundToggleLabel: 'Bunyi mesej sembang', pushOn: 'NOTIFIKASI HIDUP', pushOff: 'NOTIFIKASI MATI', pushUnavailable: 'NOTIFIKASI TIADA', pushToggleLabel: 'Notifikasi di luar aplikasi', pushPermissionDenied: 'Benarkan notifikasi dalam tetapan pelayar untuk mengaktifkan push.', pushEnableFailed: 'Tidak dapat mengaktifkan notifikasi.', pushDisableFailed: 'Tidak dapat mematikan notifikasi.', pushEnabled: 'Notifikasi diaktifkan', pushDisabled: 'Notifikasi dimatikan', musicSongTwo: 'LAGU 2 · SUNO',
@@ -5403,7 +5332,7 @@
         profileNote: 'Percuma untuk edit dan simpan.\nLog masuk hanya untuk menyegerakkan profil antara peranti.',
         searchCountry: 'Cari negara', countries: 'Negara', pinnedCountries: '📌 Negara dipin', moreCountries: 'Negara lain', pinCountry: 'Pin negara', unpinCountry: 'Nyah pin negara', systemPinnedCountry: 'Dipinkan oleh sistem', close: 'CLOSE', back: 'Kembali', loading: 'Memuatkan...',
         translationUnavailable: 'Terjemahan tidak tersedia buat sementara', translationFailed: 'Terjemahan gagal',
-        messageSent: 'Mesej dihantar', messageUpdated: 'Mesej dikemas kini', loggedOut: 'Log keluar', copyLink: 'Salin', accountLevelTitle: 'Level Akaun', accountLevelIntro: 'Level akaun anda meningkat secara automatik selepas setiap hari berlalu.', accountLevelNoAction: 'Tiada tindakan diperlukan daripada anda. Sistem ini berfungsi berdasarkan tarikh profil anda, bukan Day aplikasi.', accountLevelUpdated: 'Level anda dikemas kini secara automatik setiap kali hari baru bermula, dan ia terus berkembang mengikut perjalanan penggunaan anda.', appDayLabel: 'Hari', appDayTitle: 'Hari Infinity Chat', appDayEstablished: 'Infinity Chat ditubuhkan dan dilancarkan secara rasmi pada 31 Ogos 2026.', appDayExplanation: 'Setiap tarikh baharu akan meningkatkan Hari rasmi aplikasi mengikut tarikh lokal peranti anda.',
+        messageSent: 'Mesej dihantar', messageUpdated: 'Mesej dikemas kini', loggedOut: 'Log keluar', copyLink: 'Salin', appDayLabel: 'Level Hari', appDayTitle: 'Level Hari Infinity Chat', appDayEstablished: 'Infinity Chat ditubuhkan dan dilancarkan secara rasmi pada 31 Ogos 2026.', appDayExplanation: 'Setiap tarikh baharu akan meningkatkan Level Hari rasmi aplikasi mengikut tarikh lokal peranti anda.',
         saveChatTitle: 'Simpan Infinity Global Chat', saveChatText: '🔗 KONGSI DENGAN RAKAN ANDA\n\nKongsi pautan Infinity Global Chat dengan rakan anda dan jemput mereka menyertai!\n\n📲 Kongsi. Jemput. Berhubung.',
         benefitTitle: '🚀 Manfaat Aplikasi', benefitLead: 'Kembangkan audiens anda melalui komuniti Global Chat.', benefitIntro: 'Kongsi pautan promosi anda dalam sembang dan perkenalkan kandungan kepada pengguna dari negara berbeza.', headerSocialMedia: 'Media Sosial', openSocialMediaLinks: 'Buka pautan media sosial', shopLabel: 'Shop', benefitIncomeNote: 'Pembelian tidak menjamin pendapatan. Sebarang hasil berbeza-beza dan tidak dijamin atau tanpa had.', benefitPromote: 'Apa yang boleh dipromosikan:',
         benefitYoutube: '▶️ YouTube — kongsi saluran atau video untuk mendapatkan penonton dan pelanggan.', benefitTiktok: '🎵 TikTok — promosikan video atau profil anda.', benefitInstagram: '📸 Instagram — kongsi profil, hantaran atau kandungan anda.', benefitFacebook: '📘 Facebook — promosikan halaman, kumpulan atau kandungan anda.', benefitWebsite: '🌐 Laman Web / Blog — tingkatkan pendedahan dan trafik.', benefitGaming: '🎮 Permainan — promosikan saluran, strim atau komuniti permainan anda.', benefitBusiness: '💼 Perniagaan — promosikan produk, perkhidmatan atau kedai dalam talian.', benefitCommunity: '👥 Komuniti — kongsi Telegram, Discord atau komuniti anda.', benefitCreator: '🎨 Pencipta — promosikan portfolio, hasil kerja dan jenama peribadi anda.', benefitApps: '📱 Aplikasi — kongsi aplikasi atau projek anda.',
@@ -5420,7 +5349,7 @@
         privacyText: 'Infinity Global Chat mungkin memproses butiran profil, kandungan sembang, laporan dan maklumat teknikal yang diperlukan untuk menyediakan sembang, moderasi, pengesahan dan ciri keselamatan. Jangan kongsi kata laluan, OTP, maklumat bank atau maklumat sensitif lain dalam sembang. Maklumat dikendalikan melalui perkhidmatan yang dikonfigurasi untuk aplikasi ini dan tidak dijual sebagai ciri Infinity Global Chat.',
         termsText: 'Gunakan Infinity Global Chat secara sah dan hormat. Jangan siarkan penipuan, pautan phishing, malware, gangguan, kandungan haram atau maklumat mengelirukan. Anda memilih dan menghantar pautan serta bertanggungjawab memastikan anda mempunyai kebenaran untuk berkongsinya dan terhadap kandungan yang dipautkan. Media berpaut dihoskan oleh laman web luar, tidak dimuat naik oleh aplikasi ini dan mungkin tertakluk pada terma serta dasar privasi laman tersebut. Kandungan boleh dilaporkan, disembunyikan atau dibuang apabila melanggar peraturan atau menimbulkan risiko keselamatan. Penggunaan aplikasi ini tidak menjamin bayaran, ganjaran atau pendapatan.',
         contactText: 'Untuk laporan keselamatan, gunakan butang Lapor pada mesej atau iklan Speed Job yang berkaitan. Untuk perkara lain, hubungi pentadbir Infinity Global Chat melalui saluran rasmi yang menyediakan aplikasi ini. Tiada nombor telefon, alamat pejabat atau butiran pendaftaran syarikat yang tidak disahkan diberikan di sini.',
-        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', accountLevelAria: 'Maklumat level akaun', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', openConstellation: '🌌 BURUJ LANGSUNG', constellationTitle: '🌌 Buruj Langsung', constellationIntro: 'Terokai bilik sembang negara. Pilih bintang untuk masuk ke bilik tersebut.', constellationLive: 'LANGSUNG • Kehadiran agregat mengikut bilik', constellationUnavailable: 'Kiraan langsung tidak tersedia. Bilik masih boleh diterokai; kiraan akan muncul apabila realtime bersambung.', constellationSearch: 'Cari negara', constellationPrivacy: 'Hanya jumlah agregat setiap bilik dipaparkan. GPS atau lokasi individu tidak digunakan.', constellationFeatured: 'Bintang negara pilihan', constellationOnline: '{count} dalam talian', constellationExplore: 'Terokai bilik', constellationNoResults: 'Tiada negara ditemui.', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL (SIMULASI)', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
+        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', openConstellation: '🌌 BURUJ LANGSUNG', constellationTitle: '🌌 Buruj Langsung', constellationIntro: 'Terokai bilik sembang negara. Pilih bintang untuk masuk ke bilik tersebut.', constellationLive: 'LANGSUNG • Kehadiran agregat mengikut bilik', constellationUnavailable: 'Kiraan langsung tidak tersedia. Bilik masih boleh diterokai; kiraan akan muncul apabila realtime bersambung.', constellationSearch: 'Cari negara', constellationPrivacy: 'Hanya jumlah agregat setiap bilik dipaparkan. GPS atau lokasi individu tidak digunakan.', constellationFeatured: 'Bintang negara pilihan', constellationOnline: '{count} dalam talian', constellationExplore: 'Terokai bilik', constellationNoResults: 'Tiada negara ditemui.', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL (SIMULASI)', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
       }
     };
     const BASE_TRANSLATIONS = UI_TRANSLATIONS.en;
@@ -12335,32 +12264,6 @@
       return { year: Number(get('year')), month: Number(get('month')), day: Number(get('day')) };
     }
 
-    function getAccountLevel(createdAt, now = new Date()) {
-      const normalizedCreatedAt = createdAt && !Number.isNaN(new Date(createdAt).getTime()) ? createdAt : new Date().toISOString();
-      const created = getKualaLumpurCalendarDate(normalizedCreatedAt);
-      const current = getKualaLumpurCalendarDate(now);
-      const createdOrdinal = Date.UTC(created.year, created.month - 1, created.day);
-      const currentOrdinal = Date.UTC(current.year, current.month - 1, current.day);
-      return Math.max(1, Math.floor((currentOrdinal - createdOrdinal) / 86400000) + 1);
-    }
-
-    function getAccountLevelTier(level) {
-      if (level >= 10000) return 'tier-infinity';
-      if (level >= 1000) return 'tier-legendary';
-      if (level >= 500) return 'tier-prestige';
-      if (level >= 100) return 'tier-elite';
-      if (level >= 50) return 'tier-advanced';
-      if (level >= 10) return 'tier-enhanced';
-      return 'tier-basic';
-    }
-
-    function renderAccountLevelBadge(element, createdAt, prefix = '✦ LV.') {
-      if (!element) return;
-      const level = getAccountLevel(createdAt);
-      element.textContent = `${prefix} ${level}`;
-      element.className = `account-level-badge ${getAccountLevelTier(level)}${element.id === 'profileLevelBadge' ? ' profile-level' : ''}`;
-      element.title = `Level ${level}`;
-    }
 
     function getProfilePictureStorageKey() {
       return `${PROFILE_PICTURE_KEY}:${authUser?.id || getDeviceId()}`;
@@ -12520,34 +12423,13 @@
       }
     }
 
-    function updateAccountLevelUI() {
-      const createdAt = profile?.createdAt || new Date().toISOString();
-      const tier = getAccountLevelTier(getAccountLevel(createdAt));
-      renderAccountLevelBadge(document.getElementById('accountLevelBadge'), createdAt, '✦ LV.');
-      renderAccountLevelBadge(document.getElementById('profileLevelBadge'), createdAt, '✦ LEVEL');
-      const levelPill = document.getElementById('levelInfoPill');
-      if (levelPill) levelPill.textContent = `LV. ${getAccountLevel(createdAt)}`;
-      const avatar = document.getElementById('avatarPreview');
-      if (avatar) avatar.className = `avatar-preview avatar-level-${tier}`;
-      applyLocalProfilePicture();
-    }
-
-    function openAccountLevelModal() {
-      const createdAt = profile?.createdAt || new Date().toISOString();
-      const level = getAccountLevel(createdAt);
-      const pill = document.getElementById('levelInfoPill');
-      if (pill) pill.textContent = `LV. ${level}`;
-      document.getElementById('levelInfoModal')?.classList.add('active');
-    }
 
     function openUserProfilePreview(message) {
       if (!message) return;
       const avatar = document.getElementById('userProfileAvatar');
       const name = document.getElementById('userProfileName');
-      const level = document.getElementById('userProfileLevel');
-      if (!avatar || !name || !level) return;
-      const accountLevel = getAccountLevel(message.createdAt);
-      avatar.className = `avatar-preview avatar-level-${getAccountLevelTier(accountLevel)}`;
+      if (!avatar || !name) return;
+      avatar.className = 'avatar-preview';
       applyLocalProfilePictureToElement(avatar, message.avatar);
       if (!isMessageOwnedByCurrentUser(message)) {
         avatar.style.removeProperty('background-image');
@@ -12555,8 +12437,6 @@
         avatar.textContent = message.avatar || '😎';
       }
       name.textContent = message.username || 'User';
-      level.textContent = `✦ LEVEL ${accountLevel}`;
-      level.className = `account-level-badge ${getAccountLevelTier(accountLevel)}`;
       document.getElementById('userProfileModal')?.classList.add('active');
     }
 
@@ -12575,7 +12455,6 @@
 
     function scheduleDayCounterRefresh() {
       updateDayCounter();
-      updateAccountLevelUI();
       const now = new Date();
       const nextLocalMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
       window.setTimeout(scheduleDayCounterRefresh, Math.max(1000, nextLocalMidnight.getTime() - now.getTime()));
@@ -12630,7 +12509,6 @@
         profile = { username: remoteProfile.username, avatar: remoteProfile.avatar, createdAt: remoteProfile.created_at || profile.createdAt };
         localStorage.setItem('mwc_profile', JSON.stringify(profile));
         if (authUser?.id) localStorage.setItem(`mwc_profile_${authUser.id}`, JSON.stringify(profile));
-        updateAccountLevelUI();
         applyLocalProfilePicture();
         if (currentScreen === 'profile') {
           document.getElementById('usernameInput').value = profile.username;
@@ -12651,7 +12529,6 @@
         if (authUser?.id) localStorage.setItem(`mwc_profile_${authUser.id}`, JSON.stringify(profile));
       }
       localStorage.setItem('mwc_profile', JSON.stringify(profile));
-      updateAccountLevelUI();
       applyLocalProfilePicture();
       if (currentScreen === 'profile') {
         document.getElementById('usernameInput').value = profile.username;
@@ -12698,7 +12575,6 @@
         document.getElementById('avatarPreview').textContent = profile.avatar;
         applyLocalProfilePicture();
         renderEmojiGrid();
-        updateAccountLevelUI();
         showToast(t('profileSaved'));
       } finally {
         if (saveButton) saveButton.disabled = false;
@@ -13114,10 +12990,10 @@
           : '';
         return `
           <div class="msg${isImageMessage(m) ? ' image-message' : ''}" data-id="${m.id}">
-            <div class="msg-avatar avatar-level-${getAccountLevelTier(getAccountLevel(m.createdAt))}"${isMe ? ' data-local-profile-avatar="true"' : ''}>${m.avatar}</div>
+            <div class="msg-avatar"${isMe ? ' data-local-profile-avatar="true"' : ''}>${m.avatar}</div>
             <div class="msg-body">
               <div class="msg-header">
-                <span class="msg-name">${escapeHtml(m.username)}${isMe ? ' (you)' : ''}${m.isBot ? '<span class="msg-bot-badge">BOT</span>' : ''}<span class="account-level-badge msg-level-badge ${getAccountLevelTier(getAccountLevel(m.createdAt))}">✦ LV. ${getAccountLevel(m.createdAt)}</span></span>
+                <span class="msg-name">${escapeHtml(m.username)}${isMe ? ' (you)' : ''}${m.isBot ? '<span class="msg-bot-badge">BOT</span>' : ''}</span>
                 <span class="msg-date">${formatDate(m.ts)}</span>
                 <span class="msg-time">${formatTime(m.ts)}</span>
               </div>
@@ -14624,17 +14500,6 @@
     document.getElementById('userProfileCloseBtn')?.addEventListener('click', () => closeModal('userProfileModal'));
     document.getElementById('userProfileModal')?.addEventListener('click', event => {
       if (event.target?.id === 'userProfileModal') closeModal('userProfileModal');
-    });
-    document.getElementById('accountLevelBadge')?.addEventListener('click', openAccountLevelModal);
-    document.getElementById('accountLevelBadge')?.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openAccountLevelModal();
-      }
-    });
-    document.getElementById('levelInfoCloseBtn')?.addEventListener('click', () => closeModal('levelInfoModal'));
-    document.getElementById('levelInfoModal')?.addEventListener('click', event => {
-      if (event.target?.id === 'levelInfoModal') closeModal('levelInfoModal');
     });
     document.getElementById('installCounterBtn')?.addEventListener('click', openAppReviewModal);
     document.getElementById('appReviewCloseBtn')?.addEventListener('click', () => closeModal('appReviewModal'));
