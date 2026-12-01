@@ -1322,20 +1322,12 @@
     .topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 10px;
       margin-bottom: 8px;
     }
     .service-plan-notice-button { flex: 0 0 auto; border: 1px solid rgba(101,215,208,.55); border-radius: 7px; background: rgba(101,215,208,.12); color: #b9fffa; padding: 5px 6px; font-size: 9px; font-weight: 800; cursor: pointer; }
     .service-plan-notice-button:hover, .service-plan-notice-button:focus-visible { background: rgba(101,215,208,.22); outline: 2px solid rgba(101,215,208,.35); outline-offset: 2px; }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 10px;
-      flex: 1;
-    }
 
     .day-counter {
       flex: 0 0 auto;
@@ -1395,8 +1387,10 @@
     .app-logo-wrap {
       position: relative;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 4px;
     }
 
     .app-logo-badge {
@@ -1864,10 +1858,6 @@
       .topbar {
         flex-wrap: wrap;
         align-items: center;
-      }
-
-      .brand-row {
-        flex: 0 0 auto;
       }
 
       .install-counter { order: 4; min-width: 66px; padding-inline: 7px; font-size: 10px; }
@@ -4357,8 +4347,8 @@
   <div class="splash-screen" id="splashScreen" aria-live="polite" aria-label="Welcome splash screen" data-i18n-aria-label="splashLabel">
     <div class="splash-content">
       <img class="splash-logo" src="./logo.png" alt="Infinity Global Chat logo" />
-      <div class="splash-title" data-i18n="welcomeTitle">Welcome to Infinity Chat</div>
       <div class="splash-credit">B̴̻͚̠̦͑͋͐͂y̵̡̜̰̮̼̻̮̰͊͌͐ ̷̡̼̹̲̺̌́̏̓͑̒̔͑K̵̢̛̫͚͎̻͔͓̦͑͗̈́̽́̂̚r̵̠̙̫͈͈̣̦͐̅̅͊͋̈̋͝y̴̤͍̞͓̾̂ṕ̸̨̛̰̱͚͇͠t̵̠͔͂͌͋̓̌̈́̉o̶̼̅̈̀͋͑́ṇ̸̨̮̝͎̻̅̄͐̈́́͐́͠͝</div>
+      <div class="splash-title" data-i18n="welcomeTitle">Welcome to Infinity Chat</div>
     </div>
   </div>
 
@@ -4383,7 +4373,11 @@
     <!-- PUBLIC CHAT -->
     <div class="public-chat-screen" id="publicChatScreen">
       <div class="krypton-hero" aria-label="B̴̻͚̠̦͑͋͐͂y̵̡̜̰̮̼̻̮̰͊͌͐ ̷̡̼̹̲̺̌́̏̓͑̒̔͑K̵̢̛̫͚͎̻͔͓̦͑͗̈́̽́̂̚r̵̠̙̫͈͈̣̦͐̅̅͊͋̈̋͝y̴̤͍̞͓̾̂ṕ̸̨̛̰̱͚͇͠t̵̠͔͂͌͋̓̌̈́̉o̶̼̅̈̀͋͑́ṇ̸̨̮̝͎̻̅̄͐̈́́͐́͠͝">
-        <div class="krypton-hero-title">B̴̻͚̠̦͑͋͐͂y̵̡̜̰̮̼̻̮̰͊͌͐ ̷̡̼̹̲̺̌́̏̓͑̒̔͑K̵̢̛̫͚͎̻͔͓̦͑͗̈́̽́̂̚r̵̠̙̫͈͈̣̦͐̅̅͊͋̈̋͝y̴̤͍̞͓̾̂ṕ̸̨̛̰̱͚͇͠t̵̠͔͂͌͋̓̌̈́̉o̶̼̅̈̀͋͑́ṇ̸̨̮̝͎̻̅̄͐̈́́͐́͠͝`</div>
+        <div class="app-logo-wrap">
+          <img class="app-logo" src="./logo.png" alt="Infinity Global Chat logo" />
+          <span class="app-logo-badge" id="homeAppBadge" aria-live="polite">0</span>
+          <div class="krypton-hero-title">B̴̻͚̠̦͑͋͐͂y̵̡̜̰̮̼̻̮̰͊͌͐ ̷̡̼̹̲̺̌́̏̓͑̒̔͑K̵̢̛̫͚͎̻͔͓̦͑͗̈́̽́̂̚r̵̠̙̫͈͈̣̦͐̅̅͊͋̈̋͝y̴̤͍̞͓̾̂ṕ̸̨̛̰̱͚͇͠t̵̠͔͂͌͋̓̌̈́̉o̶̼̅̈̀͋͑́ṇ̸̨̮̝͎̻̅̄͐̈́́͐́͠͝</div>
+        </div>
         <button type="button" class="krypton-founder" id="headerFounderBtn" aria-haspopup="dialog" aria-controls="founderImageModal" aria-expanded="false">▄︻デ══━一💥 𝙸𝙶𝙲 𝙵𝙾𝚄𝙽𝙳𝙴𝚁 &amp; 𝙲𝙴𝙾 &gt; 𝙸𝙴𝚉𝚆𝙰𝙽 💥一━══デ︻▄</button>
         <div class="krypton-header-links">
           <button type="button" class="krypton-social-caption" id="headerSocialMediaBtn" aria-label="Open social media links" data-i18n="headerSocialMedia" data-i18n-aria-label="openSocialMediaLinks">Social Media</button>
@@ -4392,12 +4386,6 @@
       </div>
       <div class="header" id="header">
         <div class="topbar">
-          <div class="brand-row">
-            <div class="app-logo-wrap">
-              <img class="app-logo" src="./logo.png" alt="Infinity Global Chat logo" />
-              <span class="app-logo-badge" id="homeAppBadge" aria-live="polite">0</span>
-            </div>
-          </div>
           <div class="day-counter" id="dayCounter" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Current app day" data-i18n-aria-label="currentAppDay">Level Day 1</div>
         </div>
 
