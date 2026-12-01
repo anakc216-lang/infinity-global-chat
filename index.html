@@ -8276,7 +8276,7 @@
         const button = document.getElementById('myVideosHiddenToggle');
         button?.setAttribute('aria-pressed', String(myVideosShowHiddenOnly));
         if (button) button.textContent = myVideosShowHiddenOnly ? 'Hide list: On' : 'Hide list';
-        renderMyVideos();
+        renderMyVideos(Boolean(myVideoFloatingPlayerRecord));
       });
       document.getElementById('myVideoViewerAutoScrollBtn')?.addEventListener('click', () => {
         myVideosAutoScrollEnabled = !myVideosAutoScrollEnabled;
@@ -10774,7 +10774,7 @@
       }
 
       myVideoHiddenPostIds = nextHiddenIds;
-      renderMyVideos();
+      renderMyVideos(Boolean(myVideoFloatingPlayerRecord));
       if (document.getElementById('myVideoViewer')?.classList.contains('active')) {
         refreshMyVideoViewerAfterHide(videoId);
       }
