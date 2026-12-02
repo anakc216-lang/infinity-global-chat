@@ -8929,7 +8929,7 @@
           ? `<video class="my-video-viewer-media my-video-viewer-video" data-video-id="${escapeHtml(video.id)}" src="${escapeHtml(info.embedUrl)}" controls playsinline preload="none"${autoReplayEnabled ? ' loop' : ''}></video><button type="button" class="my-video-viewer-pip" data-my-video-pip aria-label="Play in picture-in-picture">▣ PiP</button>`
           : info.provider === 'youtube'
             ? renderMyVideoYoutubePreview(info, playerTitle, format, autoReplayEnabled, true, !myVideoViewerSoundEnabled)
-            : `<iframe class="my-video-viewer-media" src="${escapeHtml(getMyVideoPlayerUrl(info, autoReplayEnabled))}" title="${playerTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+            : `<iframe class="my-video-viewer-media" src="${escapeHtml(getMyVideoPlayerUrl(info, autoReplayEnabled))}" title="${playerTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; speaker-selection; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       return `<article class="my-video-viewer-slide" data-video-id="${escapeHtml(video.id)}">${media}</article>`;
     }
 
@@ -9775,7 +9775,7 @@
       frame.title = button.getAttribute('aria-label') || 'YouTube video';
       frame.loading = 'eager';
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      frame.allow = 'accelerometer; autoplay; speaker-selection; encrypted-media; gyroscope; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
       frame.dataset.myVideoYoutubeFrame = 'true';
       frame.id = `my-video-youtube-${++myVideoYoutubeFrameSequence}`;
@@ -9988,7 +9988,7 @@
             ? `<a class="my-video-player external" href="${escapeHtml(embedInfo.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open this link on the original site</a>`
             : embedInfo.provider === 'youtube'
               ? renderMyVideoYoutubePreview(embedInfo, playerTitle, format, autoReplayEnabled)
-              : `<iframe class="my-video-player ${format}" src="${escapeHtml(getMyVideoPlayerUrl(embedInfo, autoReplayEnabled))}" title="${playerTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+              : `<iframe class="my-video-player ${format}" src="${escapeHtml(getMyVideoPlayerUrl(embedInfo, autoReplayEnabled))}" title="${playerTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; speaker-selection; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       const mediaLabel = embedInfo.provider === 'image'
         ? imageUrls.length > 1 ? `Image carousel · ${imageUrls.length} images` : 'Image · 1/1'
         : embedInfo.provider === 'external'
