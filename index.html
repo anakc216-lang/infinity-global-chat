@@ -9592,6 +9592,14 @@
       const playerUrl = new URL(embedInfo.embedUrl);
       if (embedInfo.provider === 'youtube') {
         const videoId = playerUrl.pathname.match(/^\/embed\/([A-Za-z0-9_-]{11})$/)?.[1];
+        playerUrl.searchParams.set('controls', '1');
+        playerUrl.searchParams.set('playsinline', '1');
+        playerUrl.searchParams.set('enablejsapi', '1');
+        if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+          playerUrl.searchParams.set('origin', window.location.origin);
+        } else {
+          playerUrl.searchParams.delete('origin');
+        }
         if (loopEnabled && videoId) {
           playerUrl.searchParams.set('loop', '1');
           playerUrl.searchParams.set('playlist', videoId);
@@ -9641,15 +9649,7 @@
     function getMyVideoYoutubeAutoplayUrl(embedInfo, loopEnabled, muted = true) {
       const url = new URL(getMyVideoPlayerUrl(embedInfo, loopEnabled));
       url.searchParams.set('autoplay', '1');
-      url.searchParams.set('playsinline', '1');
-      if (muted) url.searchParams.set('mute', '1');
-      else url.searchParams.delete('mute');
-      url.searchParams.set('enablejsapi', '1');
-      if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
-        url.searchParams.set('origin', window.location.origin);
-      } else {
-        url.searchParams.delete('origin');
-      }
+      url.searchParams.set('mute', muted ? '1' : '0');
       return url.href;
     }
 
