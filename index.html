@@ -4079,6 +4079,7 @@
     .my-video-save-playlist { max-width: 220px; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; background: var(--bg-elevated); color: var(--text); font: inherit; font-size: 11px; }
     .my-video-playlist-form { margin-top: -4px; }
     .my-videos-status { max-width: 720px; margin: 8px auto 16px; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .my-video-offline-note { max-width: 720px; margin: -8px auto 16px; color: var(--text-muted); font-size: 11px; line-height: 1.5; text-align: center; }
     .my-videos-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
     .my-videos-load-more { display: block; margin: 16px auto 4px; }
     .my-videos-load-more[hidden] { display: none; }
@@ -4721,6 +4722,7 @@
           </div>
         </form>
         <div class="my-videos-status" id="myVideosStatus" role="status" aria-live="polite"></div>
+        <p class="my-video-offline-note">Direct video files are saved on this device after playback ends (up to 200 MB each). YouTube, TikTok, and Instagram videos still need internet.</p>
         <div class="my-videos-feed" id="myVideosFeed"></div>
         <button type="button" class="my-videos-refresh my-videos-load-more" id="myVideosLoadMoreBtn" hidden>Load more videos</button>
       </div>
@@ -5717,6 +5719,10 @@
     const MY_VIDEO_LOCAL_MUSIC_DB_NAME = 'infinity_my_video_local_music_v1';
     const MY_VIDEO_LOCAL_MUSIC_META_STORE = 'tracks';
     const MY_VIDEO_LOCAL_MUSIC_FILE_STORE = 'files';
+    const MY_VIDEO_OFFLINE_DB_NAME = 'infinity_my_video_offline_v1';
+    const MY_VIDEO_OFFLINE_STORE = 'videos';
+    const MY_VIDEO_OFFLINE_FILE_STORE = 'files';
+    const MY_VIDEO_OFFLINE_MAX_BYTES = 200 * 1024 * 1024;
     const MY_VIDEO_LOCAL_MUSIC_REPEAT_KEY = 'my-video-local-music-repeat-all';
     const MY_VIDEO_LOCAL_MUSIC_FAVORITES_KEY = 'my-video-local-music-favorites';
     const MY_VIDEO_LOCAL_MUSIC_FAVORITES_ONLY_KEY = 'my-video-local-music-favorites-only';
@@ -8926,7 +8932,7 @@
       const media = info.provider === 'image'
         ? `<img class="my-video-viewer-media" src="${escapeHtml(info.embedUrl)}" alt="${title}" loading="lazy" decoding="async" />`
         : info.provider === 'direct-video'
-          ? `<video class="my-video-viewer-media my-video-viewer-video" data-video-id="${escapeHtml(video.id)}" src="${escapeHtml(info.embedUrl)}" controls playsinline preload="none"${autoReplayEnabled ? ' loop' : ''}></video><button type="button" class="my-video-viewer-pip" data-my-video-pip aria-label="Play in picture-in-picture">▣ PiP</button>`
+          ? `<video class="my-video-viewer-media my-video-viewer-video" data-video-id="${escapeHtml(video.id)}" data-offline-source="${escapeHtml(info.embedUrl)}" src="${escapeHtml(info.embedUrl)}" controls playsinline preload="none"${autoReplayEnabled ? ' loop' : ''}></video><button type="button" class="my-video-viewer-pip" data-my-video-pip aria-label="Play in picture-in-picture">▣ PiP</button>`
           : info.provider === 'youtube'
             ? renderMyVideoYoutubePreview(info, playerTitle, format, autoReplayEnabled, true, !myVideoViewerSoundEnabled)
             : `<iframe class="my-video-viewer-media" src="${escapeHtml(getMyVideoPlayerUrl(info, autoReplayEnabled))}" title="${playerTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; speaker-selection; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -9751,12 +9757,12 @@
     }
 
     function activateMyVideoPlayer(player) {
-      const floatingPlayer = myVideoFloatingPlayerRecord?.player;
+      if (myVideoFloatingPlayerRecord?.player !== player) closeMyVideoFloatingPlayer();
       document.querySelectorAll('video.my-video-player.direct, video.my-video-viewer-video').forEach(video => {
-        if (video !== player && video !== floatingPlayer && !isMyVideoPictureInPicture(video)) video.pause();
+        if (video !== player) video.pause();
       });
       document.querySelectorAll('iframe.my-video-player, iframe.my-video-viewer-media').forEach(frame => {
-        if (frame === player || frame === floatingPlayer || isMyVideoPictureInPicture(frame)) return;
+        if (frame === player) return;
         if (frame.hasAttribute('data-my-video-youtube-frame')) {
           stopMyVideoYoutubeFrame(frame);
         } else if (frame.src && frame.src !== 'about:blank' && !frame.dataset.myVideoPausedSrc) {
@@ -9839,9 +9845,21 @@
 
     function prepareMyVideoDirectPlayers(container) {
       const players = [...container.querySelectorAll('video.my-video-player.direct, video.my-video-viewer-video')];
+      players.forEach(player => {
+        if (player.dataset.myVideoOfflineBound === 'true') return;
+        player.dataset.myVideoOfflineBound = 'true';
+        const saveIfWatched = () => {
+          if (player.duration > 0 && player.currentTime / player.duration >= 0.95) {
+            cacheMyVideoForOffline(player);
+          }
+        };
+        player.addEventListener('timeupdate', saveIfWatched);
+        player.addEventListener('ended', () => cacheMyVideoForOffline(player));
+      });
       if (!('IntersectionObserver' in window)) {
         const firstPlayer = players.find(player => player.paused && player.readyState === 0);
         if (firstPlayer) {
+          restoreMyVideoOfflineSource(firstPlayer);
           firstPlayer.preload = 'metadata';
           firstPlayer.load();
         }
@@ -9856,6 +9874,7 @@
               myVideoDirectPreloadObserver.unobserve(player);
               return;
             }
+            restoreMyVideoOfflineSource(player);
             player.preload = 'metadata';
             player.load();
             myVideoDirectPreloadObserver.unobserve(player);
@@ -9983,7 +10002,7 @@
         : embedInfo.provider === 'image'
         ? `<img class="my-video-player image" src="${escapeHtml(embedInfo.embedUrl)}" alt="${title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
         : embedInfo.provider === 'direct-video'
-          ? `<video class="my-video-player direct ${format}" data-video-id="${escapeHtml(video.id)}" src="${escapeHtml(embedInfo.embedUrl)}" title="${playerTitle}" controls playsinline preload="none"${autoReplayEnabled ? ' loop' : ''}></video>`
+          ? `<video class="my-video-player direct ${format}" data-video-id="${escapeHtml(video.id)}" data-offline-source="${escapeHtml(embedInfo.embedUrl)}" src="${escapeHtml(embedInfo.embedUrl)}" title="${playerTitle}" controls playsinline preload="none"${autoReplayEnabled ? ' loop' : ''}></video>`
           : embedInfo.provider === 'external'
             ? `<a class="my-video-player external" href="${escapeHtml(embedInfo.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open this link on the original site</a>`
             : embedInfo.provider === 'youtube'
@@ -10025,6 +10044,160 @@
           </div>
         </article>
       `;
+    }
+
+    function openMyVideoOfflineDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB is unavailable'));
+          return;
+        }
+        const request = indexedDB.open(MY_VIDEO_OFFLINE_DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(MY_VIDEO_OFFLINE_STORE)) {
+            request.result.createObjectStore(MY_VIDEO_OFFLINE_STORE, { keyPath: 'id' });
+          }
+          if (!request.result.objectStoreNames.contains(MY_VIDEO_OFFLINE_FILE_STORE)) {
+            request.result.createObjectStore(MY_VIDEO_OFFLINE_FILE_STORE, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open offline video storage'));
+      });
+    }
+
+    async function readMyVideoOfflineRecord(videoId) {
+      const database = await openMyVideoOfflineDatabase();
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = database.transaction([MY_VIDEO_OFFLINE_STORE, MY_VIDEO_OFFLINE_FILE_STORE], 'readonly');
+          const metadataRequest = transaction.objectStore(MY_VIDEO_OFFLINE_STORE).get(videoId);
+          const fileRequest = transaction.objectStore(MY_VIDEO_OFFLINE_FILE_STORE).get(videoId);
+          let metadata = null;
+          let file = null;
+          metadataRequest.onsuccess = () => { metadata = metadataRequest.result || null; };
+          fileRequest.onsuccess = () => { file = fileRequest.result || null; };
+          metadataRequest.onerror = () => reject(metadataRequest.error || new Error('Could not read the offline video'));
+          fileRequest.onerror = () => reject(fileRequest.error || new Error('Could not read the offline video file'));
+          transaction.oncomplete = () => resolve(metadata && file ? { ...metadata, blob: file.blob } : null);
+          transaction.onerror = () => reject(transaction.error || new Error('Could not read the offline video'));
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    async function readAllMyVideoOfflineRecords() {
+      const database = await openMyVideoOfflineDatabase();
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = database.transaction(MY_VIDEO_OFFLINE_STORE, 'readonly');
+          const request = transaction.objectStore(MY_VIDEO_OFFLINE_STORE).getAll();
+          request.onsuccess = () => resolve(request.result || []);
+          request.onerror = () => reject(request.error || new Error('Could not read saved offline videos'));
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    async function saveMyVideoOfflineRecord(record) {
+      const database = await openMyVideoOfflineDatabase();
+      try {
+        await new Promise((resolve, reject) => {
+          const transaction = database.transaction([MY_VIDEO_OFFLINE_STORE, MY_VIDEO_OFFLINE_FILE_STORE], 'readwrite');
+          const { blob, ...metadata } = record;
+          transaction.objectStore(MY_VIDEO_OFFLINE_STORE).put(metadata);
+          transaction.objectStore(MY_VIDEO_OFFLINE_FILE_STORE).put({ id: record.id, blob });
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error || new Error('Could not save this video offline'));
+          transaction.onabort = () => reject(transaction.error || new Error('Saving this video offline was aborted'));
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    async function restoreMyVideoOfflineSource(player) {
+      const videoId = player.dataset.videoId;
+      const sourceUrl = player.dataset.offlineSource;
+      if (!videoId || !sourceUrl) return;
+      try {
+        const record = await readMyVideoOfflineRecord(videoId);
+        if (!record || record.sourceUrl !== sourceUrl || !(record.blob instanceof Blob)
+          || !player.isConnected || !player.paused || player.readyState > 0) return;
+        const offlineUrl = URL.createObjectURL(record.blob);
+        player.dataset.myVideoOfflineObjectUrl = offlineUrl;
+        player.src = offlineUrl;
+        player.load();
+      } catch (error) {
+        console.error('Could not restore a saved offline video:', error);
+      }
+    }
+
+    async function cacheMyVideoForOffline(player) {
+      if (player.dataset.myVideoOfflineAttempted === 'true'
+        || player.dataset.myVideoOfflineCaching === 'true') return;
+      const videoId = player.dataset.videoId;
+      const sourceUrl = player.dataset.offlineSource;
+      if (!videoId || !sourceUrl) return;
+      player.dataset.myVideoOfflineAttempted = 'true';
+      player.dataset.myVideoOfflineCaching = 'true';
+      try {
+        const existingRecord = await readMyVideoOfflineRecord(videoId);
+        if (existingRecord?.sourceUrl === sourceUrl && existingRecord.blob instanceof Blob) return;
+
+        const response = await fetch(sourceUrl, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
+        if (!response.ok || response.status !== 200 || !response.body) {
+          throw new Error('The video source does not allow offline saving.');
+        }
+        const contentLength = Number(response.headers.get('content-length'));
+        if (Number.isFinite(contentLength) && contentLength > MY_VIDEO_OFFLINE_MAX_BYTES) {
+          throw new Error('This video is larger than the 200 MB offline limit.');
+        }
+
+        const reader = response.body.getReader();
+        const chunks = [];
+        let totalBytes = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          totalBytes += value.byteLength;
+          if (totalBytes > MY_VIDEO_OFFLINE_MAX_BYTES) {
+            await reader.cancel();
+            throw new Error('This video is larger than the 200 MB offline limit.');
+          }
+          chunks.push(value);
+        }
+        if (!totalBytes) throw new Error('The video source returned an empty file.');
+
+        const video = [...myVideos, ...myVideoPlaylistItems].find(item => item.id === videoId);
+        const blob = new Blob(chunks, { type: response.headers.get('content-type') || 'video/mp4' });
+        await saveMyVideoOfflineRecord({
+          id: videoId,
+          sourceUrl,
+          blob,
+          video: video || null,
+          savedAt: Date.now()
+        });
+        if (player.ended && player.isConnected) {
+          const offlineUrl = URL.createObjectURL(blob);
+          player.dataset.myVideoOfflineObjectUrl = offlineUrl;
+          player.src = offlineUrl;
+          player.load();
+        }
+        showToast('Video saved on this device for offline playback.');
+      } catch (error) {
+        console.warn('Could not save this MyVideos video for offline playback:', error);
+        showToast(error.message || 'Could not save this video for offline playback.', 4500);
+      } finally {
+        delete player.dataset.myVideoOfflineCaching;
+      }
     }
 
     function openMyVideoLocalMusicDatabase() {
@@ -11156,6 +11329,27 @@
       return result;
     }
 
+    async function loadSavedMyVideosOffline(preserveFloatingPlayer = false) {
+      try {
+        const cachedRecords = await readAllMyVideoOfflineRecords();
+        const offlineVideos = cachedRecords
+          .filter(record => record.video && record.video.video_url === record.sourceUrl)
+          .map(record => record.video)
+          .sort(compareMyVideosNewestFirst);
+        if (!offlineVideos.length) return false;
+        myVideos = offlineVideos;
+        myVideoOwnedIds = new Set();
+        myVideosHasMore = false;
+        renderMyVideos(preserveFloatingPlayer);
+        const status = document.getElementById('myVideosStatus');
+        if (status) status.textContent = `Offline mode: ${offlineVideos.length} saved video${offlineVideos.length === 1 ? '' : 's'} available on this device.`;
+        return true;
+      } catch (error) {
+        console.error('Could not load saved offline videos:', error);
+        return false;
+      }
+    }
+
     async function loadMyVideos(preserveFloatingPlayer = false) {
       const status = document.getElementById('myVideosStatus');
       if (!proAccessActive) {
@@ -11163,6 +11357,7 @@
         return;
       }
       if (!supabaseClient) {
+        if (await loadSavedMyVideosOffline(preserveFloatingPlayer)) return;
         if (status) status.textContent = 'MyVideos needs an active Supabase connection.';
         return;
       }
@@ -11183,6 +11378,7 @@
           : `${myVideos.length} video${myVideos.length === 1 ? '' : 's'}`;
       } catch (error) {
         console.error('Could not load MyVideos:', error);
+        if (await loadSavedMyVideosOffline(preserveFloatingPlayer)) return;
         if (status) status.textContent = `Could not load videos. Check MyVideos migrations, including my-video-image-carousel-migration.sql, in Supabase. (${error.message})`;
       }
     }
