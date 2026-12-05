@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#050d1c" />
   <meta name="application-name" content="Infinity Global Chat" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -654,8 +654,8 @@
     #app {
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
+      height: var(--chat-app-height, 100vh);
+      height: var(--chat-app-height, 100dvh);
       min-height: 0;
       width: 100%;
       max-width: none;
@@ -2397,7 +2397,7 @@
       padding: 12px 12px 8px;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
-      min-height: 240px;
+      min-height: 0;
     }
     .messages.has-custom-video-background { position: relative; isolation: isolate; background: transparent; }
     .messages.has-custom-video-background::before { position: absolute; inset: 0; z-index: 1; background: rgba(10,10,15,0.48); content: ""; pointer-events: none; }
@@ -9678,11 +9678,11 @@
       if (myVideoActivePlayer === frame) myVideoActivePlayer = null;
     }
 
-    function closeMyVideoFloatingPlayer() {
+    function closeMyVideoFloatingPlayer(pausePlayback = false) {
       const record = myVideoFloatingPlayerRecord;
       if (!record) return;
-      if (record.player instanceof HTMLVideoElement) record.player.pause();
-      else if (record.player instanceof HTMLIFrameElement) stopMyVideoYoutubeFrame(record.player);
+      if (pausePlayback && record.player instanceof HTMLVideoElement) record.player.pause();
+      else if (pausePlayback && record.player instanceof HTMLIFrameElement) stopMyVideoYoutubeFrame(record.player);
       if (record.placeholder.parentNode) record.placeholder.parentNode.insertBefore(record.media, record.placeholder);
       else record.media.remove();
       record.placeholder.remove();
@@ -9698,7 +9698,7 @@
       record.media.style.removeProperty('aspect-ratio');
       record.card.classList.remove('has-my-video-floating');
       myVideoFloatingPlayerRecord = null;
-      if (myVideoActivePlayer === record.player) {
+      if (pausePlayback && myVideoActivePlayer === record.player) {
         myVideoActivePlayer = null;
         myVideoActiveCard = null;
       }
@@ -9757,7 +9757,7 @@
     }
 
     function activateMyVideoPlayer(player) {
-      if (myVideoFloatingPlayerRecord?.player !== player) closeMyVideoFloatingPlayer();
+      if (myVideoFloatingPlayerRecord?.player !== player) closeMyVideoFloatingPlayer(true);
       document.querySelectorAll('video.my-video-player.direct, video.my-video-viewer-video').forEach(video => {
         if (video !== player) video.pause();
       });
@@ -10869,7 +10869,7 @@
     function renderMyVideos(preserveFloatingPlayer = false) {
       const feed = document.getElementById('myVideosFeed');
       if (!feed) return;
-      if (!preserveFloatingPlayer) closeMyVideoFloatingPlayer();
+      if (!preserveFloatingPlayer) closeMyVideoFloatingPlayer(true);
       if (!proAccessActive) {
         feed.innerHTML = '<div class="my-video-empty">MyVideos is available for free. Reconnect and try again.</div>';
         const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
@@ -14789,6 +14789,18 @@
 
     const chatInput = document.getElementById('chatInput');
     const sendBtn = document.getElementById('sendBtn');
+    const chatVisualViewport = window.visualViewport;
+    const syncChatInputViewport = () => {
+      if (document.activeElement !== chatInput || !chatVisualViewport) return;
+      document.documentElement.style.setProperty('--chat-app-height', `${chatVisualViewport.height}px`);
+    };
+    const clearChatInputViewport = () => {
+      document.documentElement.style.removeProperty('--chat-app-height');
+    };
+    chatInput.addEventListener('focus', syncChatInputViewport);
+    chatInput.addEventListener('blur', clearChatInputViewport);
+    chatVisualViewport?.addEventListener('resize', syncChatInputViewport);
+    window.addEventListener('resize', syncChatInputViewport);
 
     chatInput.addEventListener('input', () => {
       chatInput.style.height = 'auto';
