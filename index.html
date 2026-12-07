@@ -11177,7 +11177,7 @@
         player.loop = enabled;
       } else if (player instanceof HTMLIFrameElement && embedInfo.provider === 'youtube') {
         const preview = myVideoYoutubePreviewButtons.get(player);
-        const autoplayUrl = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled);
+        const autoplayUrl = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, false);
         player.src = autoplayUrl;
         if (preview) {
           preview.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, false);
@@ -12896,6 +12896,9 @@
       if (screen === 'my-videos' && !proAccessActive) {
         showUpgradeModal('MyVideos');
         return;
+      }
+      if (currentScreen === 'my-videos' && screen !== 'my-videos' && myVideoActivePlayer) {
+        floatMyVideoPlayer(myVideoActivePlayer);
       }
       currentScreen = screen;
       document.getElementById('publicChatScreen').classList.toggle('hidden', screen !== 'public-chat');
