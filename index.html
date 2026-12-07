@@ -4808,7 +4808,7 @@
             <div class="game-post-links" id="gamePostLinks">
               <div class="game-post-link-row">
                 <label for="gamePostUrl">Game link 1
-                  <input id="gamePostUrl" name="gameUrl" type="url" maxlength="2000" placeholder="https://example.com/game" required />
+                  <input id="gamePostUrl" name="gameUrl" type="url" maxlength="2000" required />
                 </label>
               </div>
             </div>
@@ -5843,7 +5843,6 @@
     const MY_VIDEOS_PINNED_POSTS_KEY = 'my-videos-pinned-posts-v1';
     const MY_VIDEOS_HIDDEN_POSTS_KEY = 'my-videos-hidden-posts-v1';
     const PUBLIC_GAMES_PAGE_SIZE = 100;
-    const MAX_PUBLIC_GAME_LINKS_PER_POST = 10;
     const PUBLIC_GAMES_PINNED_KEY = 'public-games-pinned-v1';
     const PUBLIC_GAME_PREVIEW_API = 'https://api.microlink.io/';
     const PUBLIC_GAME_PREVIEW_CACHE_PREFIX = 'public-game-preview-v1:';
@@ -13146,7 +13145,6 @@
       input.name = 'gameUrl';
       input.type = 'url';
       input.maxLength = 2000;
-      input.placeholder = 'https://example.com/game';
       input.required = true;
       input.value = value;
       label.htmlFor = input.id;
@@ -13180,13 +13178,8 @@
 
     function addPublicGameLinkInput() {
       const container = document.getElementById('gamePostLinks');
-      const status = document.getElementById('gamesStatus');
       if (!container) return;
       const linkCount = container.querySelectorAll('[name="gameUrl"]').length;
-      if (linkCount >= MAX_PUBLIC_GAME_LINKS_PER_POST) {
-        if (status) status.textContent = `You can post up to ${MAX_PUBLIC_GAME_LINKS_PER_POST} game links at once.`;
-        return;
-      }
       const row = createPublicGameLinkRow(linkCount);
       container.append(row);
       updatePublicGameLinkRows();
@@ -13197,8 +13190,7 @@
       const container = document.getElementById('gamePostLinks');
       if (!container) return;
       container.textContent = '';
-      links.slice(0, MAX_PUBLIC_GAME_LINKS_PER_POST)
-        .forEach((link, index) => container.append(createPublicGameLinkRow(index, link)));
+      links.forEach((link, index) => container.append(createPublicGameLinkRow(index, link)));
       updatePublicGameLinkRows();
     }
 
@@ -13354,7 +13346,6 @@
         const title = escapeHtml(game.title || 'Untitled game');
         const username = escapeHtml(game.username || 'Unknown');
         const gameId = escapeHtml(game.id);
-        const sourceUrl = escapeHtml(game.game_url);
         const cover = getPublicGameCover(game);
         const coverImage = cover.url
           ? `<img class="game-cover-image" src="${escapeHtml(cover.url)}" alt="${title} cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
@@ -13372,7 +13363,6 @@
               ${game.created_at && !game.featured ? `<div class="game-card-meta">${escapeHtml(new Date(game.created_at).toLocaleDateString())}</div>` : ''}
               <div class="game-card-actions">
                 <button type="button" data-public-game-play="${gameId}">▶ Play</button>
-                <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">Open link ↗</a>
                 <button type="button" class="game-pin" data-public-game-pin="${gameId}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${title}" title="${pinned ? 'Unpin game' : 'Pin game'}">${pinned ? '★' : '☆'}</button>
               </div>
             </div>
@@ -13505,8 +13495,8 @@
       const status = document.getElementById('gamesStatus');
       const gameUrlInputs = [...form.querySelectorAll('[name="gameUrl"]')];
       const rightsConfirmed = Boolean(form.elements.rightsConfirmed?.checked);
-      if (!gameUrlInputs.length || gameUrlInputs.length > MAX_PUBLIC_GAME_LINKS_PER_POST) {
-        if (status) status.textContent = `Add between 1 and ${MAX_PUBLIC_GAME_LINKS_PER_POST} game links.`;
+      if (!gameUrlInputs.length) {
+        if (status) status.textContent = 'Add at least one game link.';
         return;
       }
       if (!rightsConfirmed) {
