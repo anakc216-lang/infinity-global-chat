@@ -4032,7 +4032,7 @@
     .game-back, .game-fullscreen { min-width: 38px; font-size: 16px; }
     .games-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
     .games-intro { max-width: 900px; margin: 0 auto 12px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
-    .games-toolbar { display: flex; justify-content: flex-end; max-width: 900px; margin: 0 auto 12px; }
+    .games-toolbar { display: flex; justify-content: flex-end; gap: 8px; max-width: 900px; margin: 0 auto 12px; }
     .game-post-form { display: none; gap: 10px; max-width: 900px; margin: 0 auto 14px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
     .game-post-form.active { display: grid; }
     .game-post-form label { display: grid; gap: 5px; color: var(--text); font-size: 12px; font-weight: 700; }
@@ -4049,6 +4049,7 @@
     .game-post-actions [type="submit"] { border-color: rgba(74,222,128,0.45); color: #bbf7d0; }
     .games-status { max-width: 900px; min-height: 18px; margin: 8px auto 14px; color: var(--text-muted); font-size: 12px; text-align: center; }
     .games-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start; max-width: 1100px; margin: 0 auto; }
+    .games-empty { grid-column: 1 / -1; padding: 28px 12px; color: var(--text-muted); text-align: center; }
     .game-card { min-width: 0; overflow: hidden; border: 1px solid rgba(124,220,255,0.22); border-radius: 14px; background: rgba(7,18,35,0.94); box-shadow: 0 10px 24px rgba(0,0,0,0.22); }
     .game-cover { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 50% 35%, rgba(35,158,198,0.34), transparent 62%), linear-gradient(135deg, #10243b, #080d19 68%); }
     .game-cover-fallback { display: grid; justify-items: center; gap: 7px; padding: 14px; color: #bcefff; text-align: center; }
@@ -4069,11 +4070,14 @@
     .game-floating-placeholder { flex: 1 1 auto; min-height: 0; }
     .game-stage.game-stage-floating { position: fixed; z-index: 10030; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); left: auto; width: min(420px, 88vw); height: auto; aspect-ratio: 16 / 9; flex: none; min-height: 0; overflow: visible; border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
     .game-stage.game-stage-floating iframe { width: 100%; height: 100%; border-radius: 10px; }
-    .game-floating-controls { position: absolute; top: -38px; right: 0; z-index: 2; display: flex; align-items: center; gap: 5px; max-width: 100%; }
+    .game-floating-controls { position: absolute; top: -38px; right: 0; left: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 5px; width: 100%; }
     .game-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
     .game-floating-controls [data-public-game-float-drag] { cursor: grab; touch-action: none; }
     .game-floating-controls [data-public-game-float-drag]:active { cursor: grabbing; }
-    .game-floating-title { max-width: 180px; overflow: hidden; color: #fff; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .game-floating-title { flex: 1 1 auto; min-width: 0; max-width: 180px; overflow: hidden; color: #fff; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .game-floating-controls [data-public-game-float-hide] { min-width: 0; padding: 0 7px; font-size: 11px; }
+    .game-floating-minimized { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); z-index: 10031; display: flex; gap: 5px; }
+    .game-floating-minimized button { min-height: 36px; border: 1px solid rgba(255,255,255,0.3); border-radius: 9px; padding: 7px 10px; background: rgba(15,23,42,0.97); color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
     .game-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #bfefff; font-size: 13px; font-weight: 800; pointer-events: none; }
     .game-stage.loaded .game-loading { display: none; }
     @media (max-width: 900px) { .games-feed { grid-template-columns: minmax(0, 1fr); } .game-card-actions button, .game-card-actions a { min-height: 46px; } }
@@ -4808,8 +4812,9 @@
           <button type="button" class="games-refresh" id="gamesRefreshBtn" aria-label="Refresh games">↻ Refresh</button>
         </header>
         <div class="games-content">
-          <p class="games-intro">Play the featured Slope game or share browser game links. Artwork is fetched from public page previews when available; otherwise the game name is shown. Some links are sent to a preview service to find artwork. Some sites may not allow in-app play. Stars pin games on this device.</p>
+          <p class="games-intro">Play the featured Slope game or share browser game links. Artwork is fetched from public page previews when available; otherwise the game name is shown. Some links are sent to a preview service to find artwork. Some sites may not allow in-app play. Stars pin games on this device; Hide removes games from this device's list.</p>
           <div class="games-toolbar">
+            <button type="button" class="games-post-toggle" id="gamesHiddenToggle" aria-pressed="false">Hide list</button>
             <button type="button" class="games-post-toggle" id="gamesPostToggle" aria-expanded="false">＋ Post game</button>
           </div>
           <form class="game-post-form" id="gamePostForm">
@@ -4860,6 +4865,7 @@
         <div class="my-video-viewer-actions">
           <button type="button" class="my-video-viewer-control" id="myVideoViewerBack10Btn" aria-label="Seek backward 10 seconds" hidden>↶ 10s</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerForward10Btn" aria-label="Seek forward 10 seconds" hidden>↷ 10s</button>
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerLandscapeBtn" aria-pressed="false">↻ Landscape</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoScrollBtn" aria-pressed="false">Auto-scroll: Off</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoReplayBtn" aria-pressed="false" disabled>🔄 Auto replay Off</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerHideBtn" aria-pressed="false">Hide</button>
@@ -5851,6 +5857,7 @@
     const MY_VIDEOS_HIDDEN_POSTS_KEY = 'my-videos-hidden-posts-v1';
     const PUBLIC_GAMES_PAGE_SIZE = 100;
     const PUBLIC_GAMES_PINNED_KEY = 'public-games-pinned-v1';
+    const PUBLIC_GAMES_HIDDEN_KEY = 'public-games-hidden-v1';
     const PUBLIC_GAME_PREVIEW_API = 'https://api.microlink.io/';
     const PUBLIC_GAME_PREVIEW_CACHE_PREFIX = 'public-game-preview-v1:';
     const publicGamePreviewRequests = new Map();
@@ -5893,6 +5900,8 @@
     let activePublicGameId = '';
     let publicGameFloatingRecord = null;
     let publicGameDragState = null;
+    let publicGameOrientationLocked = false;
+    let publicGameOrientationLockRequestId = 0;
     function loadPinnedPublicGameIds() {
       try {
         const savedIds = JSON.parse(localStorage.getItem(PUBLIC_GAMES_PINNED_KEY) || '[]');
@@ -5905,6 +5914,19 @@
       }
     }
     let pinnedPublicGameIds = new Set(loadPinnedPublicGameIds());
+    function loadHiddenPublicGameIds() {
+      try {
+        const savedIds = JSON.parse(localStorage.getItem(PUBLIC_GAMES_HIDDEN_KEY) || '[]');
+        return Array.isArray(savedIds)
+          ? savedIds.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128)
+          : [];
+      } catch (error) {
+        console.warn('Could not load locally hidden games:', error);
+        return [];
+      }
+    }
+    let hiddenPublicGameIds = new Set(loadHiddenPublicGameIds());
+    let showHiddenPublicGames = false;
     function loadMyVideoPinnedPostIds() {
       try {
         const savedIds = JSON.parse(localStorage.getItem(MY_VIDEOS_PINNED_POSTS_KEY) || '[]');
@@ -5952,6 +5974,8 @@
     let myVideoViewerEndedAdvancePending = false;
     let myVideoViewerExpandedSwipeStart = null;
     let myVideoViewerFullscreenExitPromise = null;
+    let myVideoViewerLandscapeLocked = false;
+    let myVideoViewerLandscapeRequestId = 0;
     let myVideoViewerLoadMorePromise = null;
     let myVideoViewerLoadMoreSessionId = 0;
     let myVideoViewerPendingAdvance = false;
@@ -8615,6 +8639,40 @@
       button.setAttribute('aria-label', hidden ? 'Unhide this post' : 'Hide this post');
     }
 
+    function updateMyVideoViewerLandscapeButton() {
+      const button = document.getElementById('myVideoViewerLandscapeBtn');
+      if (!button) return;
+      button.setAttribute('aria-pressed', String(myVideoViewerLandscapeLocked));
+      button.textContent = myVideoViewerLandscapeLocked ? '↻ Landscape On' : '↻ Landscape';
+      button.setAttribute('aria-label', myVideoViewerLandscapeLocked ? 'Unlock landscape orientation' : 'Switch to landscape orientation');
+    }
+
+    async function toggleMyVideoViewerLandscape() {
+      if (myVideoViewerLandscapeLocked) {
+        unlockMyVideoOrientation();
+        return;
+      }
+      const orientation = screen.orientation;
+      if (typeof orientation?.lock !== 'function') {
+        showToast('Landscape rotation is unavailable. Rotate your device manually.');
+        return;
+      }
+      const requestId = ++myVideoViewerLandscapeRequestId;
+      try {
+        await orientation.lock('landscape');
+        if (requestId !== myVideoViewerLandscapeRequestId) {
+          orientation.unlock?.();
+          return;
+        }
+        myVideoViewerLandscapeLocked = true;
+        updateMyVideoViewerLandscapeButton();
+      } catch (error) {
+        if (requestId !== myVideoViewerLandscapeRequestId) return;
+        console.warn('Could not lock MyVideos orientation to landscape:', error);
+        showToast('Could not switch automatically. Rotate your device manually for landscape video.');
+      }
+    }
+
     function updateMyVideoViewerSeekButtons() {
       const backButton = document.getElementById('myVideoViewerBack10Btn');
       const forwardButton = document.getElementById('myVideoViewerForward10Btn');
@@ -9295,6 +9353,7 @@
     function closeMyVideoViewer() {
       const viewer = document.getElementById('myVideoViewer');
       if (!viewer) return;
+      unlockMyVideoOrientation();
       preserveMyVideoViewerPlayback();
       viewer.classList.remove('active');
       viewer.classList.remove('controls-hidden');
@@ -11363,6 +11422,9 @@
     }
 
     function unlockMyVideoOrientation() {
+      myVideoViewerLandscapeRequestId += 1;
+      myVideoViewerLandscapeLocked = false;
+      updateMyVideoViewerLandscapeButton();
       try {
         screen.orientation?.unlock?.();
       } catch (error) {
@@ -13352,7 +13414,13 @@
     function renderPublicGames() {
       const feed = document.getElementById('gamesFeed');
       if (!feed) return;
-      const games = getPublicGamesWithFeatured();
+      const games = getPublicGamesWithFeatured()
+        .filter(game => hiddenPublicGameIds.has(game.id) === showHiddenPublicGames);
+      if (!games.length) {
+        feed.innerHTML = `<p class="games-empty">${showHiddenPublicGames ? 'No hidden games on this device.' : 'No games available.'}</p>`;
+        loadPublicGamePreviews([]);
+        return;
+      }
       feed.innerHTML = games.map(game => {
         const title = escapeHtml(game.title || 'Untitled game');
         const username = escapeHtml(game.username || 'Unknown');
@@ -13362,6 +13430,7 @@
           ? `<img class="game-cover-image" src="${escapeHtml(cover.url)}" alt="${title} cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
           : `<img class="game-cover-image" data-game-preview-image="${gameId}" alt="${title} cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" hidden />`;
         const pinned = pinnedPublicGameIds.has(game.id);
+        const hidden = hiddenPublicGameIds.has(game.id);
         return `
           <article class="game-card" data-public-game="${gameId}">
             <div class="game-cover"${cover.url ? '' : ` data-game-preview="${gameId}"`}>
@@ -13374,6 +13443,7 @@
               ${game.created_at && !game.featured ? `<div class="game-card-meta">${escapeHtml(new Date(game.created_at).toLocaleDateString())}</div>` : ''}
               <div class="game-card-actions">
                 <button type="button" data-public-game-play="${gameId}">▶ Play</button>
+                <button type="button" data-public-game-hide="${gameId}" aria-pressed="${hidden}" aria-label="${hidden ? 'Unhide' : 'Hide'} ${title}">${hidden ? 'Unhide' : 'Hide'}</button>
                 <button type="button" class="game-pin" data-public-game-pin="${gameId}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${title}" title="${pinned ? 'Unpin game' : 'Pin game'}">${pinned ? '★' : '☆'}</button>
               </div>
             </div>
@@ -13450,6 +13520,38 @@
       if (status) status.textContent = wasPinned ? 'Game unpinned on this device.' : 'Game pinned on this device.';
     }
 
+    function togglePublicGameHidden(gameId) {
+      if (!gameId) return;
+      const nextHiddenIds = new Set(hiddenPublicGameIds);
+      const wasHidden = nextHiddenIds.has(gameId);
+      if (wasHidden) nextHiddenIds.delete(gameId);
+      else nextHiddenIds.add(gameId);
+      try {
+        localStorage.setItem(PUBLIC_GAMES_HIDDEN_KEY, JSON.stringify([...nextHiddenIds]));
+      } catch (error) {
+        console.error('Could not save hidden games:', error);
+        const status = document.getElementById('gamesStatus');
+        if (status) status.textContent = `Could not save this game visibility setting on the device: ${error.message}`;
+        return;
+      }
+      hiddenPublicGameIds = nextHiddenIds;
+      renderPublicGames();
+      const status = document.getElementById('gamesStatus');
+      if (status) status.textContent = wasHidden
+        ? "Game restored to this device's list."
+        : "Game hidden from this device's list.";
+    }
+
+    function togglePublicGamesHiddenView() {
+      showHiddenPublicGames = !showHiddenPublicGames;
+      const button = document.getElementById('gamesHiddenToggle');
+      if (button) {
+        button.setAttribute('aria-pressed', String(showHiddenPublicGames));
+        button.textContent = showHiddenPublicGames ? 'Hide list: On' : 'Hide list';
+      }
+      renderPublicGames();
+    }
+
     function dockPublicGamePlayer() {
       const record = publicGameFloatingRecord;
       if (!record) return;
@@ -13462,12 +13564,66 @@
       }
       record.placeholder.remove();
       record.controls.remove();
+      record.minimizedControls?.remove();
       record.stage.classList.remove('game-stage-floating');
+      record.stage.hidden = false;
       ['left', 'top', 'right', 'bottom', 'width', 'height', 'aspect-ratio'].forEach(property => {
         record.stage.style.removeProperty(property);
       });
       publicGameFloatingRecord = null;
       publicGameDragState = null;
+    }
+
+    function hidePublicGamePopup() {
+      const record = publicGameFloatingRecord;
+      if (!record || record.minimizedControls) return;
+      record.stage.hidden = true;
+      const minimizedControls = document.createElement('div');
+      minimizedControls.className = 'game-floating-minimized';
+      minimizedControls.innerHTML = '<button type="button" data-public-game-float-show>Show game</button><button type="button" data-public-game-float-close aria-label="Close game">×</button>';
+      document.body.append(minimizedControls);
+      record.minimizedControls = minimizedControls;
+    }
+
+    function showPublicGamePopup() {
+      const record = publicGameFloatingRecord;
+      if (!record) return;
+      record.stage.hidden = false;
+      record.minimizedControls?.remove();
+      record.minimizedControls = null;
+    }
+
+    async function lockPublicGameLandscape() {
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+      const orientation = screen.orientation;
+      if (typeof orientation?.lock !== 'function') {
+        showToast('Rotate your device to landscape for the full game view.');
+        return;
+      }
+      const requestId = ++publicGameOrientationLockRequestId;
+      try {
+        await orientation.lock('landscape');
+        if (requestId !== publicGameOrientationLockRequestId || !document.fullscreenElement) {
+          orientation.unlock?.();
+          return;
+        }
+        publicGameOrientationLocked = true;
+      } catch (error) {
+        if (requestId !== publicGameOrientationLockRequestId) return;
+        console.warn('Could not lock game orientation to landscape:', error);
+        showToast('Automatic landscape is unavailable. Rotate your device for the full game view.');
+      }
+    }
+
+    function unlockPublicGameOrientation() {
+      publicGameOrientationLockRequestId += 1;
+      if (!publicGameOrientationLocked) return;
+      publicGameOrientationLocked = false;
+      try {
+        screen.orientation?.unlock?.();
+      } catch (error) {
+        console.warn('Could not restore screen orientation after the game:', error);
+      }
     }
 
     async function floatPublicGamePlayer() {
@@ -13491,11 +13647,11 @@
       stage.before(placeholder);
       const controls = document.createElement('div');
       controls.className = 'game-floating-controls';
-      controls.innerHTML = '<button type="button" data-public-game-float-drag aria-label="Move floating game">⋮⋮</button><span class="game-floating-title" data-public-game-float-title></span><button type="button" data-public-game-float-restore aria-label="Return to game">↗</button><button type="button" data-public-game-float-close aria-label="Close game">×</button>';
+      controls.innerHTML = '<button type="button" data-public-game-float-drag aria-label="Move floating game">⋮⋮</button><span class="game-floating-title" data-public-game-float-title></span><button type="button" data-public-game-float-hide aria-label="Hide game">Hide</button><button type="button" data-public-game-float-restore aria-label="Return to game">↗</button><button type="button" data-public-game-float-close aria-label="Close game">×</button>';
       controls.querySelector('[data-public-game-float-title]').textContent = document.getElementById('gameTitle')?.textContent || 'Game';
       stage.append(controls);
       stage.classList.add('game-stage-floating');
-      publicGameFloatingRecord = { stage, placeholder, controls };
+      publicGameFloatingRecord = { stage, placeholder, controls, minimizedControls: null };
       if (typeof document.body.moveBefore === 'function') document.body.moveBefore(stage, null);
       else document.body.append(stage);
     }
@@ -15326,6 +15482,7 @@
 
     document.getElementById('gamesBackBtn')?.addEventListener('click', () => switchScreen('public-chat'));
     document.getElementById('gamesRefreshBtn')?.addEventListener('click', () => loadPublicGames());
+    document.getElementById('gamesHiddenToggle')?.addEventListener('click', togglePublicGamesHiddenView);
     document.getElementById('gamesPostToggle')?.addEventListener('click', event => {
       const form = document.getElementById('gamePostForm');
       if (!form) return;
@@ -15349,6 +15506,11 @@
     });
     document.getElementById('gamePostForm')?.addEventListener('submit', submitPublicGame);
     document.getElementById('gamesFeed')?.addEventListener('click', event => {
+      const hideButton = event.target.closest?.('[data-public-game-hide]');
+      if (hideButton) {
+        togglePublicGameHidden(hideButton.dataset.publicGameHide);
+        return;
+      }
       const pinButton = event.target.closest?.('[data-public-game-pin]');
       if (pinButton) {
         togglePublicGamePin(pinButton.dataset.publicGamePin);
@@ -15365,8 +15527,14 @@
       closePublicGame().catch(error => console.error('Could not close the game player:', error));
     });
     document.addEventListener('click', event => {
-      if (event.target.closest?.('[data-public-game-float-close]')) {
+      if (event.target.closest?.('#myVideoViewerLandscapeBtn')) {
+        toggleMyVideoViewerLandscape().catch(error => console.error('Could not change MyVideos orientation:', error));
+      } else if (event.target.closest?.('[data-public-game-float-close]')) {
         closePublicGame().catch(error => console.error('Could not close the game player:', error));
+      } else if (event.target.closest?.('[data-public-game-float-show]')) {
+        showPublicGamePopup();
+      } else if (event.target.closest?.('[data-public-game-float-hide]')) {
+        hidePublicGamePopup();
       } else if (event.target.closest?.('[data-public-game-float-restore]')) {
         if (currentScreen !== 'game') switchScreen('game');
         dockPublicGamePlayer();
@@ -15410,14 +15578,22 @@
           await document.exitFullscreen();
         } else if (stage.requestFullscreen) {
           await stage.requestFullscreen();
+          await lockPublicGameLandscape();
         } else if (frame?.requestFullscreen) {
           await frame.requestFullscreen();
+          await lockPublicGameLandscape();
         }
       } catch (error) {
         console.error('Fullscreen game request failed:', error);
         const status = document.getElementById('gamesStatus');
         if (status) status.textContent = `Could not open fullscreen: ${error.message}`;
       }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) unlockPublicGameOrientation();
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) unlockPublicGameOrientation();
     });
     document.getElementById('gameFrame')?.addEventListener('load', () => {
       document.getElementById('gameStage')?.classList.add('loaded');
