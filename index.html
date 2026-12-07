@@ -4083,6 +4083,10 @@
     .my-video-offline-note { max-width: 720px; margin: -8px auto 16px; color: var(--text-muted); font-size: 11px; line-height: 1.5; text-align: center; }
     .my-videos-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
     .my-video-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
+    .my-video-card-repeat { border-color: rgba(241,208,138,0.42); }
+    .my-video-repeat-label { display: block; margin-bottom: 5px; color: var(--gold-strong); font-size: 11px; font-weight: 900; }
+    .my-video-repeat-notice { margin: 12px auto; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .my-video-repeat-notice[hidden] { display: none; }
     .my-video-media { position: relative; background: #000; }
     .my-video-delete { position: absolute; top: 8px; right: 8px; z-index: 1; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 7px 9px; background: rgba(127,29,29,0.9); color: #fff; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
     .my-video-playback-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin: 12px 0 8px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -4723,6 +4727,7 @@
         <div class="my-videos-status" id="myVideosStatus" role="status" aria-live="polite"></div>
         <p class="my-video-offline-note">Direct video files are saved on this device after playback ends (up to 200 MB each). YouTube, TikTok, and Instagram videos still need internet.</p>
         <div class="my-videos-feed" id="myVideosFeed"></div>
+        <p class="my-video-repeat-notice" id="myVideoRepeatNotice" hidden>No more unique videos. Posts added below are repeats.</p>
       </div>
     </section>
 
@@ -5712,6 +5717,7 @@
     const MAX_LOCAL_MESSAGES = 80;       // keep only recent messages locally
     const MESSAGE_TTL_HOURS = 24;        // auto expire older messages (client side)
     const MY_VIDEOS_PAGE_SIZE = 100;
+    const MY_VIDEO_REPEAT_BATCH_SIZE = 20;
     const MY_VIDEOS_PINNED_POSTS_KEY = 'my-videos-pinned-posts-v1';
     const MY_VIDEOS_HIDDEN_POSTS_KEY = 'my-videos-hidden-posts-v1';
     const MY_VIDEO_LOCAL_MUSIC_DB_NAME = 'infinity_my_video_local_music_v1';
@@ -5790,6 +5796,9 @@
     let myVideoViewerPendingAdvance = false;
     let myVideosHasMore = false;
     let myVideosLoadingMore = false;
+    let myVideoRepeatItems = [];
+    let myVideoRepeatCursor = 0;
+    let myVideoRepeatOrder = 0;
     const DEVICE_ID_KEY = 'mwc_device_id_v1';
     const USAGE_KEY = 'mwc_room_usage_v1';
     const MUTED_USERS_KEY = 'mwc_muted_users_v1';
@@ -9979,7 +9988,7 @@
       myVideoResizeState = null;
     });
 
-    function renderMyVideoCard(video, order = 0) {
+    function renderMyVideoCard(video, order = 0, repeated = false) {
       const embedInfo = getMyVideoEmbedInfo(video.video_url);
       if (!embedInfo) return '';
       const format = video.video_format === 'short' ? 'short' : 'long';
@@ -10010,11 +10019,12 @@
             ? 'Instagram post'
             : `${format === 'short' ? 'Short video' : 'Long video'}`;
       return `
-        <article class="my-video-card" data-my-video-id="${escapeHtml(video.id)}" data-my-video-category="${escapeHtml(getMyVideoCategory(video, embedInfo))}" data-my-video-order="${order}">
+        <article class="my-video-card${repeated ? ' my-video-card-repeat' : ''}" data-my-video-id="${escapeHtml(video.id)}" data-my-video-category="${escapeHtml(getMyVideoCategory(video, embedInfo))}" data-my-video-order="${order}" data-my-video-repeat="${repeated}">
           <div class="my-video-media">
             ${mediaPlayer}
           </div>
           <div class="my-video-card-info">
+            ${repeated ? '<span class="my-video-repeat-label">↻ Repeated video</span>' : ''}
             <div class="my-video-title">${title}</div>
             <div class="my-video-meta">${mediaLabel} · ${username}</div>
             <div class="my-video-meta">${date}</div>
@@ -10860,9 +10870,62 @@
       });
     }
 
+    function appendMyVideoRepeatBatch() {
+      const feed = document.getElementById('myVideosFeed');
+      if (!feed || !myVideoRepeatItems.length) return;
+
+      const batch = [];
+      const batchSize = Math.min(MY_VIDEO_REPEAT_BATCH_SIZE, myVideoRepeatItems.length);
+      for (let index = 0; index < batchSize; index += 1) {
+        const video = myVideoRepeatItems[myVideoRepeatCursor];
+        batch.push(renderMyVideoCard(video, myVideoRepeatOrder, true));
+        myVideoRepeatCursor = (myVideoRepeatCursor + 1) % myVideoRepeatItems.length;
+        myVideoRepeatOrder += 1;
+      }
+
+      const template = document.createElement('template');
+      template.innerHTML = batch.join('');
+      const cards = [...template.content.querySelectorAll('.my-video-card')];
+      const content = feed.closest('.my-videos-content');
+      const previousScrollHeight = content?.scrollHeight;
+      feed.append(template.content);
+      cards.forEach(card => bindMyVideoCardActions(card));
+      if (content && content.scrollHeight > previousScrollHeight) {
+        requestAnimationFrame(appendMyVideoRepeatOnScroll);
+      }
+    }
+
+    function appendMyVideoRepeatOnScroll() {
+      const content = document.querySelector('.my-videos-content');
+      if (!content || !myVideoRepeatItems.length) return;
+      if (content.scrollHeight - content.scrollTop - content.clientHeight <= 240) {
+        appendMyVideoRepeatBatch();
+      }
+    }
+
+    function setupMyVideoRepeatFeed(videos) {
+      const notice = document.getElementById('myVideoRepeatNotice');
+      if (!notice) return;
+      myVideoRepeatItems = videos;
+      myVideoRepeatCursor = 0;
+      myVideoRepeatOrder = videos.length;
+      notice.hidden = !videos.length;
+      if (!videos.length) return;
+
+      const content = notice.closest('.my-videos-content');
+      if (content && content.dataset.myVideoRepeatScrollBound !== 'true') {
+        content.dataset.myVideoRepeatScrollBound = 'true';
+        content.addEventListener('scroll', appendMyVideoRepeatOnScroll, { passive: true });
+      }
+      appendMyVideoRepeatOnScroll();
+    }
+
     function renderMyVideos(preserveFloatingPlayer = false) {
       const feed = document.getElementById('myVideosFeed');
       if (!feed) return;
+      myVideoRepeatItems = [];
+      const repeatNotice = document.getElementById('myVideoRepeatNotice');
+      if (repeatNotice) repeatNotice.hidden = true;
       if (!preserveFloatingPlayer) closeMyVideoFloatingPlayer(true);
       if (!proAccessActive) {
         feed.innerHTML = '<div class="my-video-empty">MyVideos is available for free. Reconnect and try again.</div>';
@@ -10895,6 +10958,7 @@
 
       feed.innerHTML = categoryVideos.map((video, index) => renderMyVideoCard(video, index)).join('');
       bindMyVideoCardActions(feed);
+      setupMyVideoRepeatFeed(categoryVideos);
     }
 
     function saveMyVideoPinnedPostIds() {
@@ -11476,9 +11540,11 @@
     function removeMyVideoCard(videoId) {
       const feed = document.getElementById('myVideosFeed');
       if (!feed) return;
-      const card = findMyVideoCard(feed, videoId);
-      if (!card) return;
-      card.remove();
+      const cards = [...feed.querySelectorAll('.my-video-card')]
+        .filter(card => card.dataset.myVideoId === videoId);
+      if (!cards.length) return;
+      cards.forEach(card => card.remove());
+      myVideoRepeatItems = myVideoRepeatItems.filter(video => video.id !== videoId);
       if (!feed.querySelector('.my-video-card')) renderMyVideos();
     }
 
