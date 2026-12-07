@@ -4082,8 +4082,6 @@
     .my-videos-status { max-width: 720px; margin: 8px auto 16px; color: var(--text-muted); font-size: 12px; text-align: center; }
     .my-video-offline-note { max-width: 720px; margin: -8px auto 16px; color: var(--text-muted); font-size: 11px; line-height: 1.5; text-align: center; }
     .my-videos-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
-    .my-videos-load-more { display: block; margin: 16px auto 4px; }
-    .my-videos-load-more[hidden] { display: none; }
     .my-video-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
     .my-video-media { position: relative; background: #000; }
     .my-video-delete { position: absolute; top: 8px; right: 8px; z-index: 1; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 7px 9px; background: rgba(127,29,29,0.9); color: #fff; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
@@ -4725,7 +4723,6 @@
         <div class="my-videos-status" id="myVideosStatus" role="status" aria-live="polite"></div>
         <p class="my-video-offline-note">Direct video files are saved on this device after playback ends (up to 200 MB each). YouTube, TikTok, and Instagram videos still need internet.</p>
         <div class="my-videos-feed" id="myVideosFeed"></div>
-        <button type="button" class="my-videos-refresh my-videos-load-more" id="myVideosLoadMoreBtn" hidden>Load more videos</button>
       </div>
     </section>
 
@@ -8229,7 +8226,6 @@
       document.getElementById('myVideosRefreshBtn')?.addEventListener('click', async () => {
         await Promise.all([refreshMyVideosView(), loadMyVideoPublicMusicTracks()]);
       });
-      document.getElementById('myVideosLoadMoreBtn')?.addEventListener('click', loadMoreMyVideos);
       initializeMyVideoLocalMusic();
       document.querySelectorAll('[data-my-videos-category]').forEach(button => {
         button.addEventListener('click', () => {
@@ -10870,8 +10866,6 @@
       if (!preserveFloatingPlayer) closeMyVideoFloatingPlayer(true);
       if (!proAccessActive) {
         feed.innerHTML = '<div class="my-video-empty">MyVideos is available for free. Reconnect and try again.</div>';
-        const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
-        if (loadMoreButton) loadMoreButton.hidden = true;
         return;
       }
       const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
@@ -10896,15 +10890,11 @@
             ? 'This playlist is empty. Save posts from All posts to add them here.'
             : 'No posts yet. Be the first to share a video or image link.';
         feed.innerHTML = `<div class="my-video-empty">${escapeHtml(emptyMessage)}</div>`;
-        const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
-        if (loadMoreButton) loadMoreButton.hidden = Boolean(selectedMyVideoPlaylistId) || !myVideosHasMore;
         return;
       }
 
       feed.innerHTML = categoryVideos.map((video, index) => renderMyVideoCard(video, index)).join('');
       bindMyVideoCardActions(feed);
-      const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
-      if (loadMoreButton) loadMoreButton.hidden = Boolean(selectedMyVideoPlaylistId) || !myVideosHasMore;
     }
 
     function saveMyVideoPinnedPostIds() {
@@ -11362,18 +11352,31 @@
       if (status) status.textContent = 'Loading videos...';
 
       try {
-        const { data, error } = await fetchMyVideosPage();
-        if (error) throw error;
+        const loadedVideos = [];
+        myVideoOwnedIds = new Set();
+        let oldestLoadedVideo = null;
+        let hasMore = true;
+        while (hasMore) {
+          const { data, error } = await fetchMyVideosPage(oldestLoadedVideo);
+          if (error) throw error;
+          if (!proAccessActive) return;
 
-        if (!proAccessActive) return;
-        myVideos = data || [];
-        myVideoOwnedIds = await refreshMyVideoOwnership(myVideos.map(video => video.id));
+          const pageVideos = data || [];
+          const loadedOwnedIds = await refreshMyVideoOwnership(pageVideos.map(video => video.id));
+          if (!proAccessActive) return;
+          loadedOwnedIds.forEach(videoId => myVideoOwnedIds.add(videoId));
+          loadedVideos.push(...pageVideos);
+          oldestLoadedVideo = pageVideos[pageVideos.length - 1] || oldestLoadedVideo;
+          hasMore = pageVideos.length === MY_VIDEOS_PAGE_SIZE;
+          myVideosHasMore = hasMore;
+          if (hasMore && status) status.textContent = `Loading videos... (${loadedVideos.length} loaded)`;
+        }
+
+        myVideos = loadedVideos;
         myVideos.sort(compareMyVideosNewestFirst);
-        myVideosHasMore = myVideos.length === MY_VIDEOS_PAGE_SIZE;
+        myVideosHasMore = false;
         renderMyVideos(preserveFloatingPlayer);
-        if (status) status.textContent = myVideos.length === MY_VIDEOS_PAGE_SIZE
-          ? `Showing the ${MY_VIDEOS_PAGE_SIZE} newest videos.`
-          : `${myVideos.length} video${myVideos.length === 1 ? '' : 's'}`;
+        if (status) status.textContent = `${myVideos.length} video${myVideos.length === 1 ? '' : 's'}`;
       } catch (error) {
         console.error('Could not load MyVideos:', error);
         if (await loadSavedMyVideosOffline(preserveFloatingPlayer)) return;
@@ -11389,9 +11392,7 @@
       if (selectedMyVideoPlaylistId) return;
       if (!supabaseClient || myVideosLoadingMore || !myVideosHasMore || !myVideos.length) return;
       const status = document.getElementById('myVideosStatus');
-      const loadMoreButton = document.getElementById('myVideosLoadMoreBtn');
       myVideosLoadingMore = true;
-      if (loadMoreButton) loadMoreButton.disabled = true;
       if (status) status.textContent = 'Loading more videos...';
 
       try {
@@ -11413,7 +11414,6 @@
         if (status) status.textContent = `Could not load more videos: ${error.message}`;
       } finally {
         myVideosLoadingMore = false;
-        if (loadMoreButton) loadMoreButton.disabled = false;
       }
     }
 
