@@ -4103,8 +4103,8 @@
     .my-video-youtube-preview.short { width: min(100%, 360px); aspect-ratio: 9 / 16; margin: 0 auto; }
     .my-video-youtube-preview.long { aspect-ratio: 16 / 9; }
     .my-video-floating-placeholder { flex: 0 0 auto; border-radius: 10px; background: #111; }
-    .my-video-media.my-video-is-floating { position: fixed; z-index: 10020; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); width: min(340px, 76vw); aspect-ratio: 16 / 9; overflow: visible; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
-    .my-video-media.my-video-is-floating.my-video-media-short { width: min(220px, 54vw); aspect-ratio: 9 / 16; }
+    .my-video-media.my-video-is-floating { position: fixed; z-index: 10020; top: calc(env(safe-area-inset-top, 0px) + 48px); left: 12px; width: min(420px, 90vw); aspect-ratio: 16 / 9; overflow: visible; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
+    .my-video-media.my-video-is-floating.my-video-media-short { width: min(300px, 76vw); aspect-ratio: 9 / 16; }
     .my-video-media.my-video-is-floating .my-video-player { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 10px; }
     .my-video-floating-controls { position: absolute; top: -38px; right: 0; z-index: 2; display: flex; gap: 5px; }
     .my-video-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
@@ -9727,9 +9727,6 @@
       media.append(controls);
       media.append(resizeHandle);
       media.classList.add('my-video-is-floating');
-      media.style.width = `${rect.width}px`;
-      media.style.height = `${rect.height}px`;
-      media.style.aspectRatio = 'auto';
       if (player.classList.contains('short')) media.classList.add('my-video-media-short');
       card.classList.add('has-my-video-floating');
       myVideoFloatingPlayerRecord = { media, player, card, placeholder, controls, resizeHandle };
