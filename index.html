@@ -8292,6 +8292,9 @@
         const button = document.getElementById('myVideosHiddenToggle');
         button?.setAttribute('aria-pressed', String(myVideosShowHiddenOnly));
         if (button) button.textContent = myVideosShowHiddenOnly ? 'Hide list: On' : 'Hide list';
+        if (myVideoActivePlayer && myVideoActivePlayer !== myVideoFloatingPlayerRecord?.player) {
+          floatMyVideoPlayer(myVideoActivePlayer);
+        }
         renderMyVideos(Boolean(myVideoFloatingPlayerRecord));
       });
       document.getElementById('myVideoViewerAutoScrollBtn')?.addEventListener('click', () => {
@@ -9762,7 +9765,8 @@
     }
 
     function floatMyVideoPlayer(player) {
-      if (!(player instanceof HTMLVideoElement) && !player.hasAttribute('data-my-video-youtube-frame')) return;
+      if (!(player instanceof HTMLVideoElement)
+        && !(player instanceof HTMLIFrameElement && player.matches('iframe.my-video-player'))) return;
       const media = player.closest('.my-video-media');
       const card = player.closest('.my-video-card');
       if (!media || !card || myVideoFloatingPlayerRecord) return;
