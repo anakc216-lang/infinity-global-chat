@@ -4028,7 +4028,7 @@
     .games-catalog.active, .game-player-screen.active { display: flex; }
     .game-header { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 12px; border-bottom: 1px solid rgba(124,220,255,0.22); background: rgba(6,18,38,0.96); }
     .game-header h1 { flex: 1; min-width: 0; margin: 0; color: #aef1ff; font-size: 17px; text-align: center; }
-    .game-back, .game-fullscreen, .games-refresh, .games-post-toggle, .game-open-original { border: 1px solid rgba(124,220,255,0.32); border-radius: 9px; min-height: 38px; padding: 8px 10px; background: rgba(10,28,52,0.95); color: #dffaff; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .game-back, .game-fullscreen, .games-refresh, .games-post-toggle { border: 1px solid rgba(124,220,255,0.32); border-radius: 9px; min-height: 38px; padding: 8px 10px; background: rgba(10,28,52,0.95); color: #dffaff; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
     .game-back, .game-fullscreen { min-width: 38px; font-size: 16px; }
     .games-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
     .games-intro { max-width: 900px; margin: 0 auto 12px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
@@ -4063,9 +4063,17 @@
     .game-card-actions .game-pin[aria-pressed="true"] { border-color: var(--gold-strong); color: var(--gold-strong); }
     .game-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #02040a; }
     .game-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #02040a; }
-    .game-stage:fullscreen { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; }
+    .game-stage:fullscreen { position: fixed; inset: 0; z-index: 2147483647; display: flex; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; }
     .game-stage:fullscreen iframe,
     .game-stage iframe:fullscreen { width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none; max-height: none; }
+    .game-floating-placeholder { flex: 1 1 auto; min-height: 0; }
+    .game-stage.game-stage-floating { position: fixed; z-index: 10030; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); left: auto; width: min(420px, 88vw); height: auto; aspect-ratio: 16 / 9; flex: none; min-height: 0; overflow: visible; border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
+    .game-stage.game-stage-floating iframe { width: 100%; height: 100%; border-radius: 10px; }
+    .game-floating-controls { position: absolute; top: -38px; right: 0; z-index: 2; display: flex; align-items: center; gap: 5px; max-width: 100%; }
+    .game-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .game-floating-controls [data-public-game-float-drag] { cursor: grab; touch-action: none; }
+    .game-floating-controls [data-public-game-float-drag]:active { cursor: grabbing; }
+    .game-floating-title { max-width: 180px; overflow: hidden; color: #fff; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .game-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #bfefff; font-size: 13px; font-weight: 800; pointer-events: none; }
     .game-stage.loaded .game-loading { display: none; }
     @media (max-width: 900px) { .games-feed { grid-template-columns: minmax(0, 1fr); } .game-card-actions button, .game-card-actions a { min-height: 46px; } }
@@ -4830,7 +4838,6 @@
         <header class="game-header">
           <button type="button" class="game-back" id="gameBackBtn" aria-label="Back to games">←</button>
           <h1 id="gameTitle">Game</h1>
-          <a class="game-open-original" id="gameOpenOriginal" href="#" target="_blank" rel="noopener noreferrer">Open site ↗</a>
           <button type="button" class="game-fullscreen" id="gameFullscreenBtn" aria-label="Open game fullscreen">⛶</button>
         </header>
         <div class="game-stage" id="gameStage">
@@ -5884,6 +5891,8 @@
     let publicGames = [];
     let publicGamesChannel = null;
     let activePublicGameId = '';
+    let publicGameFloatingRecord = null;
+    let publicGameDragState = null;
     function loadPinnedPublicGameIds() {
       try {
         const savedIds = JSON.parse(localStorage.getItem(PUBLIC_GAMES_PINNED_KEY) || '[]');
@@ -13114,12 +13123,14 @@
     function getPublicGameEmbedUrl(gameUrl) {
       const url = new URL(gameUrl);
       const host = url.hostname.toLowerCase();
-      const y8GameMatch = url.pathname.match(/^\/games\/([a-z0-9_-]+)\/?$/i);
+      const y8GameMatch = url.pathname.match(/^\/(?:games|embed)\/([a-z0-9_-]+)\/?$/i);
       if ((host === 'y8.com' || host === 'www.y8.com') && y8GameMatch) {
-        return `https://www.y8.com/embed/${encodeURIComponent(y8GameMatch[1])}`;
-      }
-      if ((host === 'y8.com' || host === 'www.y8.com') && url.pathname.startsWith('/embed/')) {
-        url.hostname = 'www.y8.com';
+        const gameSlug = y8GameMatch[1];
+        if (gameSlug.toLowerCase() === 'pvz_fusion_cheats') {
+          // Y8's wrapper caps this game's inner frame at 960x640.
+          return 'https://storage.y8.com/y8-studio/unity_webgl/Playgama/pvz_fusion_cheats/';
+        }
+        return `https://www.y8.com/embed/${encodeURIComponent(gameSlug)}`;
       }
       return url.href;
     }
@@ -13439,6 +13450,56 @@
       if (status) status.textContent = wasPinned ? 'Game unpinned on this device.' : 'Game pinned on this device.';
     }
 
+    function dockPublicGamePlayer() {
+      const record = publicGameFloatingRecord;
+      if (!record) return;
+      const parent = record.placeholder.parentElement;
+      if (parent) {
+        if (typeof parent.moveBefore === 'function') parent.moveBefore(record.stage, record.placeholder);
+        else parent.insertBefore(record.stage, record.placeholder);
+      } else {
+        document.getElementById('gamePlayerScreen')?.append(record.stage);
+      }
+      record.placeholder.remove();
+      record.controls.remove();
+      record.stage.classList.remove('game-stage-floating');
+      ['left', 'top', 'right', 'bottom', 'width', 'height', 'aspect-ratio'].forEach(property => {
+        record.stage.style.removeProperty(property);
+      });
+      publicGameFloatingRecord = null;
+      publicGameDragState = null;
+    }
+
+    async function floatPublicGamePlayer() {
+      if (!activePublicGameId || publicGameFloatingRecord) return;
+      const stage = document.getElementById('gameStage');
+      const player = document.getElementById('gamePlayerScreen');
+      if (!stage || !player || !stage.parentElement) return;
+      if (document.fullscreenElement && (document.fullscreenElement === stage || stage.contains(document.fullscreenElement))) {
+        try {
+          await document.exitFullscreen();
+        } catch (error) {
+          console.error('Could not exit fullscreen before floating the game:', error);
+          const status = document.getElementById('gamesStatus');
+          if (status) status.textContent = `Could not minimize the game: ${error.message}`;
+          return;
+        }
+      }
+
+      const placeholder = document.createElement('div');
+      placeholder.className = 'game-floating-placeholder';
+      stage.before(placeholder);
+      const controls = document.createElement('div');
+      controls.className = 'game-floating-controls';
+      controls.innerHTML = '<button type="button" data-public-game-float-drag aria-label="Move floating game">⋮⋮</button><span class="game-floating-title" data-public-game-float-title></span><button type="button" data-public-game-float-restore aria-label="Return to game">↗</button><button type="button" data-public-game-float-close aria-label="Close game">×</button>';
+      controls.querySelector('[data-public-game-float-title]').textContent = document.getElementById('gameTitle')?.textContent || 'Game';
+      stage.append(controls);
+      stage.classList.add('game-stage-floating');
+      publicGameFloatingRecord = { stage, placeholder, controls };
+      if (typeof document.body.moveBefore === 'function') document.body.moveBefore(stage, null);
+      else document.body.append(stage);
+    }
+
     function openPublicGame(gameId) {
       const game = getPublicGamesWithFeatured().find(item => item.id === gameId);
       const frame = document.getElementById('gameFrame');
@@ -13446,8 +13507,7 @@
       const catalog = document.getElementById('gamesCatalog');
       const stage = document.getElementById('gameStage');
       const title = document.getElementById('gameTitle');
-      const originalLink = document.getElementById('gameOpenOriginal');
-      if (!game || !frame || !player || !catalog || !stage || !title || !originalLink) return;
+      if (!game || !frame || !player || !catalog || !stage || !title) return;
       let embedUrl;
       try {
         embedUrl = new URL(getPublicGameEmbedUrl(game.game_url));
@@ -13462,10 +13522,10 @@
         if (status) status.textContent = 'Only external HTTPS game links can be played in this player.';
         return;
       }
+      dockPublicGamePlayer();
       activePublicGameId = game.id;
       title.textContent = game.title || 'Game';
       frame.title = `${game.title || 'Game'} player`;
-      originalLink.href = game.game_url;
       stage.classList.remove('loaded');
       catalog.classList.remove('active');
       player.classList.add('active');
@@ -13475,13 +13535,14 @@
     async function closePublicGame() {
       const frame = document.getElementById('gameFrame');
       const stage = document.getElementById('gameStage');
-      if (document.fullscreenElement && (document.fullscreenElement === frame || stage?.contains(document.fullscreenElement))) {
+      if (document.fullscreenElement && (document.fullscreenElement === stage || document.fullscreenElement === frame || stage?.contains(document.fullscreenElement))) {
         try {
           await document.exitFullscreen();
         } catch (error) {
           console.warn('Could not exit fullscreen before closing the game:', error);
         }
       }
+      dockPublicGamePlayer();
       if (frame) frame.src = 'about:blank';
       stage?.classList.remove('loaded');
       document.getElementById('gamePlayerScreen')?.classList.remove('active');
@@ -13624,8 +13685,9 @@
       if (screen === 'game') {
         subscribePublicGames();
         loadPublicGames();
+        dockPublicGamePlayer();
       } else if (activePublicGameId) {
-        closePublicGame().catch(error => console.error('Could not close the game player:', error));
+        floatPublicGamePlayer().catch(error => console.error('Could not float the game player:', error));
       }
 
       if (animate) {
@@ -15302,6 +15364,43 @@
     document.getElementById('gameBackBtn')?.addEventListener('click', () => {
       closePublicGame().catch(error => console.error('Could not close the game player:', error));
     });
+    document.addEventListener('click', event => {
+      if (event.target.closest?.('[data-public-game-float-close]')) {
+        closePublicGame().catch(error => console.error('Could not close the game player:', error));
+      } else if (event.target.closest?.('[data-public-game-float-restore]')) {
+        if (currentScreen !== 'game') switchScreen('game');
+        dockPublicGamePlayer();
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      const handle = event.target.closest?.('[data-public-game-float-drag]');
+      const record = publicGameFloatingRecord;
+      if (!handle || !record) return;
+      const rect = record.stage.getBoundingClientRect();
+      publicGameDragState = {
+        stage: record.stage,
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: rect.left,
+        top: rect.top
+      };
+      handle.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
+    }, true);
+    document.addEventListener('pointermove', event => {
+      const drag = publicGameDragState;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const rect = drag.stage.getBoundingClientRect();
+      const left = Math.max(0, Math.min(drag.left + event.clientX - drag.x, window.innerWidth - rect.width));
+      const top = Math.max(0, Math.min(drag.top + event.clientY - drag.y, window.innerHeight - rect.height));
+      drag.stage.style.left = `${left}px`;
+      drag.stage.style.top = `${top}px`;
+      drag.stage.style.right = 'auto';
+      drag.stage.style.bottom = 'auto';
+    }, { passive: true });
+    document.addEventListener('pointerup', () => { publicGameDragState = null; });
+    document.addEventListener('pointercancel', () => { publicGameDragState = null; });
     document.getElementById('gameFullscreenBtn')?.addEventListener('click', async () => {
       const stage = document.getElementById('gameStage');
       const frame = document.getElementById('gameFrame');
@@ -15309,10 +15408,10 @@
       try {
         if (document.fullscreenElement) {
           await document.exitFullscreen();
-        } else if (frame?.requestFullscreen) {
-          await frame.requestFullscreen();
         } else if (stage.requestFullscreen) {
           await stage.requestFullscreen();
+        } else if (frame?.requestFullscreen) {
+          await frame.requestFullscreen();
         }
       } catch (error) {
         console.error('Fullscreen game request failed:', error);
