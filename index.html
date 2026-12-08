@@ -4026,6 +4026,11 @@
     .my-videos-header h1 { flex: 1; color: var(--gold-strong); font-size: 18px; }
     .my-videos-back, .my-videos-refresh, .my-video-post-toggle, .my-video-cancel { border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; background: var(--bg-card); color: var(--text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
     .my-videos-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
+    .my-videos-copyright-notice { max-width: 900px; margin: 0 auto 14px; padding: 12px 14px; border: 1px solid rgba(251,191,36,0.5); border-radius: 12px; background: rgba(120,80,10,0.16); color: var(--text); font-size: 12px; line-height: 1.55; }
+    .my-videos-copyright-notice strong { display: block; margin-bottom: 4px; color: #fbbf24; font-size: 13px; }
+    .my-videos-copyright-notice p { margin: 0; }
+    .my-videos-copyright-notice p + p { margin-top: 6px; color: var(--text-muted); }
+    .my-videos-copyright-notice a { color: var(--gold-strong); text-underline-offset: 2px; }
     .my-video-local-music { max-width: 900px; margin: 0 auto 18px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
     .my-video-local-music h2 { margin: 0 0 6px; color: var(--gold-strong); font-size: 16px; }
     .my-video-local-music-note, .my-video-local-music-status { margin: 0 0 10px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
@@ -4147,6 +4152,25 @@
       .my-video-playback-actions { gap: 10px; }
       .my-video-playback-actions button { flex: 1 1 115px; min-height: 52px; padding: 11px 12px; font-size: 14px; }
       .my-video-playback-actions .my-video-pin { flex: 0 0 52px; min-width: 52px; padding: 8px; font-size: 22px; }
+    }
+    @media (max-width: 520px) {
+      .my-videos-content .my-video-form input,
+      .my-videos-content .my-video-form textarea,
+      .my-videos-content .my-video-public-music-form input,
+      .my-videos-content .my-video-save-playlist { font-size: 13px !important; }
+      .my-videos-content .my-video-form input::placeholder,
+      .my-videos-content .my-video-form textarea::placeholder,
+      .my-videos-content .my-video-public-music-form input::placeholder,
+      .my-videos-content .my-video-save-playlist::placeholder { font-size: 12px; }
+      .my-video-viewer-header { gap: 3px; padding: max(6px, env(safe-area-inset-top)) 6px 6px; }
+      .my-video-viewer-control { min-height: 28px; padding: 3px 5px; font-size: 9px; }
+      .my-video-viewer-actions { flex: 1 1 100%; order: 2; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+      .my-video-viewer-actions::-webkit-scrollbar { display: none; }
+      .my-video-viewer-actions .my-video-viewer-control { min-height: 26px; padding: 3px 5px; font-size: 8.5px; }
+      .my-video-viewer-pin { flex-basis: 28px; width: 28px; height: 28px; margin-left: auto; font-size: 16px; }
+      .my-video-viewer-footer { padding: 20px 8px max(10px, env(safe-area-inset-bottom)); }
+      .my-video-viewer-caption { max-width: calc(100% - 120px); font-size: 11px; }
+      .my-video-viewer-caption span { font-size: 10px; }
     }
     .my-video-meta { color: var(--text-muted); font-size: 11px; }
     .my-video-card-actions { display: flex; align-items: center; gap: 10px; padding: 0 12px 12px; }
@@ -4629,6 +4653,11 @@
         <button type="button" class="my-videos-refresh" id="myVideosRefreshBtn">Refresh</button>
       </header>
       <div class="my-videos-content">
+        <aside class="my-videos-copyright-notice" aria-label="About MyVideos and copyright">
+          <strong>ℹ️ ABOUT MYVIDEOS</strong>
+          <p>MyVideos is a fan-curated directory of video and image links to help fans discover and revisit content. YouTube and TikTok videos use their official players where supported; other external media may be served by its original source. Infinity Global Chat does not upload or re-host video files on its servers, although some direct video links may be saved on your device for playback. All rights remain with their respective owners. Views and any revenue depend on the source platform and its rules and are not guaranteed.</p>
+          <p>Please share only official or otherwise authorized links. This notice does not grant permission to copy, download, re-upload, or commercially use any content. Copyright owners may request link removal by emailing <a href="mailto:muhammadiezwaniaizi@gmail.com">muhammadiezwaniaizi@gmail.com</a>.</p>
+        </aside>
         <p class="my-video-local-music-note">YouTube and TikTok embeds use their official players. Background playback on the Home screen or while locked depends on those players, your browser, and your device; this app cannot force it or relay embedded media.</p>
         <section class="my-video-local-music" aria-labelledby="myVideoLocalMusicTitle">
           <h2 id="myVideoLocalMusicTitle">Offline Audio · This Device</h2>
@@ -4699,13 +4728,13 @@
           <input id="myVideoTitleInput" name="title" type="hidden" />
           <div class="my-video-bulk-links" id="myVideoBulkLinks">
             <label for="myVideoBulkLinksInput">Paste all links at once (one link per line)
-              <textarea id="myVideoBulkLinksInput" name="bulkVideoLinks" placeholder="Paste direct video or image links here, one per line"></textarea>
+              <textarea id="myVideoBulkLinksInput" name="bulkVideoLinks" placeholder="Video or image link, one per line"></textarea>
             </label>
             <button type="button" class="my-video-bulk-add" id="myVideoBulkLinksBtn">Add pasted links</button>
           </div>
           <div class="my-video-link-row">
             <label for="myVideoUrlInput">Video link
-              <input id="myVideoUrlInput" name="videoUrl" type="url" maxlength="2000" placeholder="Paste a YouTube link" />
+              <input id="myVideoUrlInput" name="videoUrl" type="url" maxlength="2000" placeholder="YouTube or video link" />
             </label>
             <button type="button" class="my-video-link-remove" aria-label="Remove link" hidden>Remove</button>
           </div>
@@ -4746,14 +4775,14 @@
 
     <section class="my-video-viewer" id="myVideoViewer" aria-label="Full-screen videos and images" aria-hidden="true">
       <div class="my-video-viewer-header">
-        <button type="button" class="my-video-viewer-control" id="myVideoViewerCloseBtn" aria-label="Close viewer">✕ Close</button>
+        <button type="button" class="my-video-viewer-control" id="myVideoViewerCloseBtn" aria-label="Close viewer">× Close</button>
         <button type="button" class="my-video-viewer-control" id="myVideoViewerSoundBtn" aria-pressed="false">Sound: Off</button>
         <div class="my-video-viewer-actions">
           <button type="button" class="my-video-viewer-control" id="myVideoViewerBack10Btn" aria-label="Seek backward 10 seconds" hidden>↶ 10s</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerForward10Btn" aria-label="Seek forward 10 seconds" hidden>↷ 10s</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerLandscapeBtn" aria-pressed="false">↻ Landscape</button>
-          <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoScrollBtn" aria-pressed="false">Auto-scroll: Off</button>
-          <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoReplayBtn" aria-pressed="false" disabled>🔄 Auto replay Off</button>
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoScrollBtn" aria-pressed="false">Scroll: Off</button>
+          <button type="button" class="my-video-viewer-control" id="myVideoViewerAutoReplayBtn" aria-pressed="false" disabled>🔄 Replay: Off</button>
           <button type="button" class="my-video-viewer-control" id="myVideoViewerHideBtn" aria-pressed="false">Hide</button>
         </div>
         <button type="button" class="my-video-viewer-pin" id="myVideoViewerPinBtn" aria-pressed="false" aria-label="Pin current post">☆</button>
@@ -8460,7 +8489,7 @@
       const button = document.getElementById('myVideoViewerAutoScrollBtn');
       if (!button) return;
       button.setAttribute('aria-pressed', String(myVideosAutoScrollEnabled));
-      button.textContent = `Auto-scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
+      button.textContent = `Scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
     }
 
     function updateMyVideoViewerHideButton() {
@@ -8477,7 +8506,7 @@
       const button = document.getElementById('myVideoViewerLandscapeBtn');
       if (!button) return;
       button.setAttribute('aria-pressed', String(myVideoViewerLandscapeLocked));
-      button.textContent = myVideoViewerLandscapeLocked ? '↻ Landscape On' : '↻ Landscape';
+      button.textContent = myVideoViewerLandscapeLocked ? '↻ On' : '↻ Landscape';
       button.setAttribute('aria-label', myVideoViewerLandscapeLocked ? 'Unlock landscape orientation' : 'Switch to landscape orientation');
     }
 
@@ -8550,7 +8579,7 @@
       button.disabled = !supported;
       button.setAttribute('aria-pressed', String(enabled));
       button.setAttribute('aria-label', `Auto replay ${enabled ? 'on' : 'off'}`);
-      button.textContent = `🔄 Auto replay ${enabled ? 'On' : 'Off'}`;
+      button.textContent = `🔄 Replay: ${enabled ? 'On' : 'Off'}`;
     }
 
     function updateMyVideoViewerSoundButton() {
