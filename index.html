@@ -4027,7 +4027,8 @@
     .my-videos-back, .my-videos-refresh, .my-video-post-toggle, .my-video-cancel { border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; background: var(--bg-card); color: var(--text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
     .my-videos-content { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
     .my-videos-copyright-notice { max-width: 900px; margin: 0 auto 14px; padding: 12px 14px; border: 1px solid rgba(251,191,36,0.5); border-radius: 12px; background: rgba(120,80,10,0.16); color: var(--text); font-size: 12px; line-height: 1.55; }
-    .my-videos-copyright-notice strong { display: block; margin-bottom: 4px; color: #fbbf24; font-size: 13px; }
+    .my-videos-copyright-notice summary { color: #fbbf24; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .my-videos-copyright-notice[open] summary { margin-bottom: 8px; }
     .my-videos-copyright-notice p { margin: 0; }
     .my-videos-copyright-notice p + p { margin-top: 6px; color: var(--text-muted); }
     .my-videos-copyright-notice a { color: var(--gold-strong); text-underline-offset: 2px; }
@@ -4653,12 +4654,12 @@
         <button type="button" class="my-videos-refresh" id="myVideosRefreshBtn">Refresh</button>
       </header>
       <div class="my-videos-content">
-        <aside class="my-videos-copyright-notice" aria-label="About MyVideos and copyright">
-          <strong>ℹ️ ABOUT MYVIDEOS</strong>
+        <details class="my-videos-copyright-notice" aria-label="About MyVideos and copyright">
+          <summary>ℹ️ ABOUT MYVIDEOS</summary>
           <p>MyVideos is a fan-curated directory of video and image links to help fans discover and revisit content. YouTube and TikTok videos use their official players where supported; other external media may be served by its original source. Infinity Global Chat does not upload or re-host video files on its servers, although some direct video links may be saved on your device for playback. All rights remain with their respective owners. Views and any revenue depend on the source platform and its rules and are not guaranteed.</p>
           <p>Please share only official or otherwise authorized links. This notice does not grant permission to copy, download, re-upload, or commercially use any content. Copyright owners may request link removal by emailing <a href="mailto:muhammadiezwaniaizi@gmail.com">muhammadiezwaniaizi@gmail.com</a>.</p>
-        </aside>
-        <p class="my-video-local-music-note">YouTube and TikTok embeds use their official players. Background playback on the Home screen or while locked depends on those players, your browser, and your device; this app cannot force it or relay embedded media.</p>
+          <p>YouTube and TikTok embeds use their official players. Background playback on the Home screen or while locked depends on those players, your browser, and your device; this app cannot force it or relay embedded media.</p>
+        </details>
         <section class="my-video-local-music" aria-labelledby="myVideoLocalMusicTitle">
           <h2 id="myVideoLocalMusicTitle">Offline Audio · This Device</h2>
           <p class="my-video-local-music-note">Add audio files from this device. They stay in this browser and are never uploaded. YouTube links cannot be saved offline. Background playback depends on your browser.</p>
@@ -4723,6 +4724,7 @@
           <button type="button" class="my-videos-category" data-my-videos-category="short" aria-pressed="false">Short video</button>
           <button type="button" class="my-videos-category" data-my-videos-category="image" aria-pressed="false">Image</button>
           <button type="button" class="my-videos-category my-videos-hidden-toggle" id="myVideosHiddenToggle" aria-pressed="false">Hide list</button>
+          <button type="button" class="my-videos-category" data-my-videos-category="pinned" aria-label="Pinned posts" title="Pinned posts" aria-pressed="false">★</button>
         </nav>
         <form class="my-video-form" id="myVideoForm" novalidate>
           <input id="myVideoTitleInput" name="title" type="hidden" />
@@ -6267,7 +6269,6 @@
       let expiresAt = null;
       let renewalStatus = null;
       let isLifetimeAccess = false;
-      let legacySubscriptionStatusChecked = false;
       if (supabaseClient && authUser?.id) {
         try {
           const { data: entitlement, error } = await supabaseClient
@@ -6279,7 +6280,6 @@
           expiresAt = entitlement?.expires_at || null;
           renewalStatus = entitlement?.status || null;
           isLifetimeAccess = entitlement?.is_lifetime === true;
-          legacySubscriptionStatusChecked = true;
         } catch (error) {
           console.warn('Free access remains enabled; legacy subscription status could not be loaded:', error);
         }
@@ -6303,9 +6303,7 @@
           ? 'All app features are free. Your existing subscription may still renew; cancel it below to stop future charges.'
           : ['cancelled', 'paused', 'halted', 'completed'].includes(renewalStatus)
             ? 'All app features are free. Existing subscription renewal is stopped.'
-            : legacySubscriptionStatusChecked
-              ? 'All app features are free. No payment is required.'
-              : 'All app features are free, but an older subscription could not be checked. Check Razorpay if you previously subscribed.';
+            : 'All app features are free.';
       }
       if (cancelButton) cancelButton.hidden = !canCancel;
       if (status) status.classList.toggle('pro-active', proAccessActive);
@@ -9664,10 +9662,17 @@
       return video.video_format === 'short' ? 'short' : 'long';
     }
 
+    function matchesMyVideosCategory(video, embedInfo, category) {
+      const isPinned = myVideoPinnedPostIds.has(video.id);
+      if (category === 'pinned') return isPinned;
+      if (category === 'all') return !isPinned;
+      return getMyVideoCategory(video, embedInfo) === category;
+    }
+
     function matchesMyVideoViewerCategory(video, embedInfo, category) {
       if (embedInfo.provider === 'external') return false;
       if (category === 'videos') return embedInfo.provider !== 'image';
-      return category === 'all' || getMyVideoCategory(video, embedInfo) === category;
+      return matchesMyVideosCategory(video, embedInfo, category);
     }
 
     function filterMyVideoViewerItems(videos, category, showHiddenOnly) {
@@ -11020,7 +11025,7 @@
         const embedInfo = getMyVideoEmbedInfo(video.video_url);
         return embedInfo
           && myVideoHiddenPostIds.has(video.id) === myVideosShowHiddenOnly
-          && (myVideosCategory === 'all' || getMyVideoCategory(video, embedInfo) === myVideosCategory);
+          && matchesMyVideosCategory(video, embedInfo, myVideosCategory);
       });
       const categoryVideos = [
         ...filteredVideos.filter(video => myVideoPinnedPostIds.has(video.id)),
@@ -11032,6 +11037,8 @@
             ? 'No hidden posts in this category.'
             : myVideosCategory === 'all'
               ? 'No posts in this section yet.'
+            : myVideosCategory === 'pinned'
+              ? 'No pinned posts yet.'
             : `No ${myVideosCategory === 'image' ? 'images' : `${myVideosCategory} videos`} in this section yet.`
           : selectedMyVideoPlaylistId
             ? 'This playlist is empty. Save posts from All posts to add them here.'
@@ -11111,21 +11118,6 @@
       updateMyVideoViewerPosition(myVideoViewerIndex);
     }
 
-    function reorderMyVideoCards(feed) {
-      const cards = [...feed.querySelectorAll('.my-video-card')];
-      const originalOrder = new Map(cards.map((card, index) => [card, index]));
-      cards.sort((left, right) => {
-        const leftPinned = myVideoPinnedPostIds.has(left.dataset.myVideoId);
-        const rightPinned = myVideoPinnedPostIds.has(right.dataset.myVideoId);
-        const leftOrder = Number(left.dataset.myVideoOrder);
-        const rightOrder = Number(right.dataset.myVideoOrder);
-        return Number(rightPinned) - Number(leftPinned)
-          || leftOrder - rightOrder
-          || originalOrder.get(left) - originalOrder.get(right);
-      });
-      cards.forEach(card => feed.append(card));
-    }
-
     function toggleMyVideoPinnedPost(button) {
       const videoId = button.dataset.myVideoPin;
       if (!videoId) return;
@@ -11147,7 +11139,10 @@
         pinButton.textContent = isPinned ? '★' : '☆';
       });
       const feed = button.closest('#myVideosFeed') || document.getElementById('myVideosFeed');
-      if (feed) reorderMyVideoCards(feed);
+      if (feed) renderMyVideos(Boolean(myVideoFloatingPlayerRecord));
+      if (document.getElementById('myVideoViewer')?.classList.contains('active')) {
+        refreshMyVideoViewerAfterHide(videoId);
+      }
     }
 
     function bindMyVideoPinnedButtons(container) {
@@ -11591,7 +11586,8 @@
       const feed = document.getElementById('myVideosFeed');
       const embedInfo = getMyVideoEmbedInfo(video.video_url);
       if (!feed || selectedMyVideoPlaylistId || !embedInfo
-        || myVideosCategory !== 'all' && getMyVideoCategory(video, embedInfo) !== myVideosCategory
+        || myVideoHiddenPostIds.has(video.id) !== myVideosShowHiddenOnly
+        || !matchesMyVideosCategory(video, embedInfo, myVideosCategory)
         || findMyVideoCard(feed, video.id)) return;
       const card = createMyVideoCardElement(video);
       if (!card) return;
@@ -11606,7 +11602,8 @@
       const existingCard = findMyVideoCard(feed, video.id);
       const embedInfo = getMyVideoEmbedInfo(video.video_url);
       const matchesCategory = embedInfo
-        && (myVideosCategory === 'all' || getMyVideoCategory(video, embedInfo) === myVideosCategory);
+        && myVideoHiddenPostIds.has(video.id) === myVideosShowHiddenOnly
+        && matchesMyVideosCategory(video, embedInfo, myVideosCategory);
       if (!matchesCategory) {
         existingCard?.remove();
         if (existingCard && !feed.querySelector('.my-video-card')) renderMyVideos();
