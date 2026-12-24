@@ -4127,19 +4127,20 @@
     .my-video-youtube-preview.short { width: min(100%, 360px); aspect-ratio: 9 / 16; margin: 0 auto; }
     .my-video-youtube-preview.long { aspect-ratio: 16 / 9; }
     .my-video-floating-placeholder { flex: 0 0 auto; border-radius: 10px; background: #111; }
-    .my-video-media.my-video-is-floating { position: fixed; z-index: 10020; top: calc(env(safe-area-inset-top, 0px) + 48px); left: 12px; width: min(420px, 90vw); aspect-ratio: 16 / 9; overflow: visible; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
-    .my-video-media.my-video-is-floating.my-video-media-short { width: min(300px, 76vw); aspect-ratio: 9 / 16; }
-    .my-video-media.my-video-is-floating .my-video-player { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 10px; }
-    .my-video-floating-controls { position: absolute; top: -38px; right: 0; z-index: 2; display: flex; gap: 5px; }
+    .my-video-media.my-video-is-floating { position: fixed; z-index: 10020; top: calc(env(safe-area-inset-top, 0px) + 48px); left: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: min(420px, 90vw); height: auto; aspect-ratio: auto; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .my-video-media.my-video-is-floating.my-video-media-short { width: min(300px, 76vw, 30vh); }
+    .my-video-media.my-video-is-floating .my-video-player { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
+    .my-video-media.my-video-is-floating .my-video-player.short { aspect-ratio: 9 / 16; }
+    .my-video-floating-controls { position: static; z-index: 2; display: flex; align-self: flex-end; gap: 5px; }
     .my-video-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
     .my-video-floating-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
     .my-video-floating-controls [data-my-video-float-drag] { cursor: grab; touch-action: none; }
     .my-video-floating-controls [data-my-video-float-drag]:active { cursor: grabbing; }
-    .my-video-floating-actions { position: absolute; right: 36px; bottom: 6px; left: 6px; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; padding: 4px; border-radius: 9px; background: rgba(15,23,42,0.92); }
+    .my-video-floating-actions { position: static; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; padding: 4px; border-radius: 9px; background: rgba(15,23,42,0.92); }
     .my-video-floating-actions button { flex: 1 1 auto; min-height: 28px; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; padding: 4px 7px; background: rgba(15,23,42,0.98); color: #fff; font: inherit; font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .my-video-floating-actions button[aria-pressed="true"] { border-color: var(--gold-strong); color: var(--gold-strong); }
     .my-video-floating-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .my-video-floating-resize { position: absolute; right: 2px; bottom: 2px; z-index: 3; width: 26px; height: 26px; border: 1px solid #ffffff99; border-radius: 7px; background: linear-gradient(135deg, transparent 42%, #ffffff99 43% 49%, transparent 50% 62%, #ffffff99 63% 69%, transparent 70%), #15151bcc; color: #fff; font-size: 0; cursor: nwse-resize; touch-action: none; }
+    .my-video-floating-resize { position: static; z-index: 3; flex: 0 0 26px; align-self: flex-end; width: 26px; height: 26px; border: 1px solid #ffffff99; border-radius: 7px; background: linear-gradient(135deg, transparent 42%, #ffffff99 43% 49%, transparent 50% 62%, #ffffff99 63% 69%, transparent 70%), #15151bcc; color: #fff; font-size: 0; cursor: nwse-resize; touch-action: none; }
     .my-video-player.image { height: auto; max-height: 70vh; aspect-ratio: auto; object-fit: contain; background: #111; }
     .my-video-image-carousel { min-width: 0; background: #111; }
     .my-video-image-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; }
@@ -9892,7 +9893,7 @@
       resizeHandle.className = 'my-video-floating-resize';
       resizeHandle.dataset.myVideoFloatResize = '';
       resizeHandle.setAttribute('aria-label', 'Resize floating video');
-      media.append(controls);
+      media.prepend(controls);
       media.append(actions);
       media.append(resizeHandle);
       media.classList.add('my-video-is-floating');
@@ -10273,7 +10274,9 @@
 
     document.addEventListener('wheel', event => {
       const record = myVideoFloatingPlayerRecord;
-      if (!record || !record.media.contains(event.target) || event.ctrlKey || !event.deltaY) return;
+      if (!record || !record.media.contains(event.target)
+        || event.target.closest?.('.my-video-floating-controls, .my-video-floating-actions, .my-video-floating-resize')
+        || event.ctrlKey || !event.deltaY) return;
       event.preventDefault();
       myVideoMiniPlayerWheelDelta += event.deltaY;
       if (Math.abs(myVideoMiniPlayerWheelDelta) < 60) {
@@ -10353,7 +10356,6 @@
     document.addEventListener('pointermove', event => {
       if (myVideoResizeState && event.pointerId === myVideoResizeState.pointerId) {
         const { media, x, y, width, height, left, top } = myVideoResizeState;
-        const ratio = width / height;
         const scaleDelta = ((event.clientX - x) + (event.clientY - y)) / (width + height);
         const maximumScale = Math.max(0.1, Math.min(
           (window.innerWidth - 16) / width,
@@ -10362,9 +10364,8 @@
         const minimumScale = Math.min(maximumScale, Math.max(140 / width, 90 / height));
         const scale = Math.min(maximumScale, Math.max(minimumScale, 1 + scaleDelta));
         const nextWidth = width * scale;
-        const nextHeight = nextWidth / ratio;
         media.style.width = `${nextWidth}px`;
-        media.style.height = `${nextHeight}px`;
+        const nextHeight = media.getBoundingClientRect().height;
         media.style.left = `${Math.max(8, Math.min(left, window.innerWidth - 8 - nextWidth))}px`;
         media.style.top = `${Math.max(8, Math.min(top, window.innerHeight - 8 - nextHeight))}px`;
         media.style.right = 'auto';
