@@ -4132,8 +4132,13 @@
     .my-video-media.my-video-is-floating .my-video-player { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 10px; }
     .my-video-floating-controls { position: absolute; top: -38px; right: 0; z-index: 2; display: flex; gap: 5px; }
     .my-video-floating-controls button { min-width: 34px; min-height: 32px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(15,23,42,0.96); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .my-video-floating-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
     .my-video-floating-controls [data-my-video-float-drag] { cursor: grab; touch-action: none; }
     .my-video-floating-controls [data-my-video-float-drag]:active { cursor: grabbing; }
+    .my-video-floating-actions { position: absolute; right: 36px; bottom: 6px; left: 6px; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; overflow: visible; padding: 4px; border-radius: 9px; background: rgba(15,23,42,0.92); }
+    .my-video-floating-actions button { flex: 1 1 auto; min-height: 28px; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; padding: 4px 7px; background: rgba(15,23,42,0.98); color: #fff; font: inherit; font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .my-video-floating-actions button[aria-pressed="true"] { border-color: var(--gold-strong); color: var(--gold-strong); }
+    .my-video-floating-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
     .my-video-floating-resize { position: absolute; right: 2px; bottom: 2px; z-index: 3; width: 26px; height: 26px; border: 1px solid #ffffff99; border-radius: 7px; background: linear-gradient(135deg, transparent 42%, #ffffff99 43% 49%, transparent 50% 62%, #ffffff99 63% 69%, transparent 70%), #15151bcc; color: #fff; font-size: 0; cursor: nwse-resize; touch-action: none; }
     .my-video-player.image { height: auto; max-height: 70vh; aspect-ratio: auto; object-fit: contain; background: #111; }
     .my-video-image-carousel { min-width: 0; background: #111; }
@@ -8508,9 +8513,11 @@
 
     function updateMyVideoViewerAutoScrollButton() {
       const button = document.getElementById('myVideoViewerAutoScrollBtn');
-      if (!button) return;
-      button.setAttribute('aria-pressed', String(myVideosAutoScrollEnabled));
-      button.textContent = `Scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
+      if (button) {
+        button.setAttribute('aria-pressed', String(myVideosAutoScrollEnabled));
+        button.textContent = `Scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
+      }
+      updateMyVideoMiniPlayerActions();
     }
 
     function updateMyVideoViewerHideButton() {
@@ -8525,10 +8532,12 @@
 
     function updateMyVideoViewerLandscapeButton() {
       const button = document.getElementById('myVideoViewerLandscapeBtn');
-      if (!button) return;
-      button.setAttribute('aria-pressed', String(myVideoViewerLandscapeLocked));
-      button.textContent = myVideoViewerLandscapeLocked ? '↻ On' : '↻ Landscape';
-      button.setAttribute('aria-label', myVideoViewerLandscapeLocked ? 'Unlock landscape orientation' : 'Switch to landscape orientation');
+      if (button) {
+        button.setAttribute('aria-pressed', String(myVideoViewerLandscapeLocked));
+        button.textContent = myVideoViewerLandscapeLocked ? '↻ On' : '↻ Landscape';
+        button.setAttribute('aria-label', myVideoViewerLandscapeLocked ? 'Unlock landscape orientation' : 'Switch to landscape orientation');
+      }
+      updateMyVideoMiniPlayerActions();
     }
 
     async function toggleMyVideoViewerLandscape() {
@@ -8605,9 +8614,11 @@
 
     function updateMyVideoViewerSoundButton() {
       const button = document.getElementById('myVideoViewerSoundBtn');
-      if (!button) return;
-      button.setAttribute('aria-pressed', String(myVideoViewerSoundEnabled));
-      button.textContent = `Sound: ${myVideoViewerSoundEnabled ? 'On' : 'Off'}`;
+      if (button) {
+        button.setAttribute('aria-pressed', String(myVideoViewerSoundEnabled));
+        button.textContent = `Sound: ${myVideoViewerSoundEnabled ? 'On' : 'Off'}`;
+      }
+      updateMyVideoMiniPlayerActions();
     }
 
     function setMyVideoViewerSoundEnabled(enabled) {
@@ -8636,6 +8647,23 @@
           func: myVideoViewerSoundEnabled ? 'unMute' : 'mute',
           args: []
         }), '*');
+      }
+
+      const floatingRecord = myVideoFloatingPlayerRecord;
+      if (floatingRecord) {
+        const floatingItem = [...myVideos, ...myVideoPlaylistItems, ...myVideoViewerItems]
+          .find(candidate => candidate.id === floatingRecord.videoId);
+        const floatingEmbedInfo = floatingItem && getMyVideoEmbedInfo(floatingItem.video_url);
+        if (floatingRecord.player instanceof HTMLVideoElement) {
+          if (myVideoViewerSoundEnabled && floatingRecord.player.volume === 0) floatingRecord.player.volume = 1;
+          floatingRecord.player.muted = !myVideoViewerSoundEnabled;
+        } else if (floatingRecord.player instanceof HTMLIFrameElement && floatingEmbedInfo?.provider === 'youtube') {
+          floatingRecord.player.contentWindow?.postMessage(JSON.stringify({
+            event: 'command',
+            func: myVideoViewerSoundEnabled ? 'unMute' : 'mute',
+            args: []
+          }), '*');
+        }
       }
     }
 
@@ -8785,14 +8813,22 @@
     }
 
     function handleMyVideoViewerEmbedMessage(event) {
+      if (!myVideosAutoScrollEnabled) return;
+      const floatingFrame = myVideoFloatingPlayerRecord?.player instanceof HTMLIFrameElement
+        ? myVideoFloatingPlayerRecord.player
+        : null;
+      const isFloatingFrame = floatingFrame?.contentWindow === event.source;
       const feed = document.getElementById('myVideoViewerFeed');
-      if (!feed || !myVideosAutoScrollEnabled) return;
-      const frame = [...feed.querySelectorAll('iframe.my-video-viewer-media')]
-        .find(candidate => candidate.contentWindow === event.source);
+      const frame = isFloatingFrame
+        ? floatingFrame
+        : [...(feed?.querySelectorAll('iframe.my-video-viewer-media') || [])]
+          .find(candidate => candidate.contentWindow === event.source);
       if (!frame) return;
       const slide = frame.closest('.my-video-viewer-slide');
-      const item = myVideoViewerItems.find(candidate => candidate.id === slide?.dataset.videoId);
-      if (!item || item.id !== myVideoViewerItems[myVideoViewerIndex]?.id) return;
+      const item = isFloatingFrame
+        ? getMyVideoMiniPlayerItems().find(candidate => candidate.id === myVideoFloatingPlayerRecord?.videoId)
+        : myVideoViewerItems.find(candidate => candidate.id === slide?.dataset.videoId);
+      if (!item || (!isFloatingFrame && item.id !== myVideoViewerItems[myVideoViewerIndex]?.id)) return;
       const embedInfo = item && getMyVideoEmbedInfo(item.video_url);
       if (!embedInfo) return;
 
@@ -8817,7 +8853,10 @@
         && message?.['x-tiktok-player'] === true
         && message.type === 'onStateChange'
         && Number(message.value) === 0;
-      if (youtubeEnded || tiktokEnded) advanceMyVideoViewerAfterPlaybackEnded(frame);
+      if (youtubeEnded || tiktokEnded) {
+        if (isFloatingFrame) navigateMyVideoMiniPlayer(1);
+        else advanceMyVideoViewerAfterPlaybackEnded(frame);
+      }
     }
 
     async function advanceMyVideoViewerAfterPlaybackEnded(player) {
@@ -9768,6 +9807,10 @@
     let myVideoDirectPreloadObserver = null;
     let myVideoDragState = null;
     let myVideoResizeState = null;
+    let myVideoMiniPlayerTouchStart = null;
+    let myVideoMiniPlayerWheelAt = 0;
+    let myVideoMiniPlayerWheelDelta = 0;
+    let myVideoMiniPlayerWheelTimer = null;
 
     function getMyVideoYoutubeAutoplayUrl(embedInfo, loopEnabled, muted = true) {
       const url = new URL(getMyVideoPlayerUrl(embedInfo, loopEnabled));
@@ -9804,6 +9847,7 @@
       else record.media.remove();
       record.placeholder.remove();
       record.controls.remove();
+      record.actions.remove();
       record.resizeHandle.remove();
       record.media.classList.remove('my-video-is-floating', 'my-video-media-short');
       record.media.style.removeProperty('left');
@@ -9836,31 +9880,173 @@
 
       const controls = document.createElement('div');
       controls.className = 'my-video-floating-controls';
-      controls.innerHTML = '<button type="button" data-my-video-float-drag aria-label="Move floating video">⋮⋮</button><button type="button" data-my-video-float-close aria-label="Close floating video">×</button>';
+      controls.innerHTML = '<button type="button" data-my-video-float-previous aria-label="Previous video">‹</button><button type="button" data-my-video-float-drag aria-label="Move floating video">⋮⋮</button><button type="button" data-my-video-float-next aria-label="Next video">›</button><button type="button" data-my-video-float-close aria-label="Close floating video">×</button>';
+      const actions = document.createElement('div');
+      actions.className = 'my-video-floating-actions';
+      actions.innerHTML = '<button type="button" data-my-video-float-sound aria-pressed="true">Sound: On</button><button type="button" data-my-video-float-landscape aria-pressed="false">↻ Landscape</button><button type="button" data-my-video-float-scroll aria-pressed="true">Scroll: On</button><button type="button" data-my-video-loop aria-pressed="false">🔄 Replay: Off</button><button type="button" data-my-video-float-hide aria-pressed="false">Hide</button>';
+      const replayButton = actions.querySelector('[data-my-video-loop]');
+      replayButton.dataset.myVideoLoop = card.dataset.myVideoId;
+      replayButton.addEventListener('click', () => toggleMyVideoAutoReplay(replayButton));
       const resizeHandle = document.createElement('button');
       resizeHandle.type = 'button';
       resizeHandle.className = 'my-video-floating-resize';
       resizeHandle.dataset.myVideoFloatResize = '';
       resizeHandle.setAttribute('aria-label', 'Resize floating video');
       media.append(controls);
+      media.append(actions);
       media.append(resizeHandle);
       media.classList.add('my-video-is-floating');
       if (player.classList.contains('short')) media.classList.add('my-video-media-short');
       card.classList.add('has-my-video-floating');
-      myVideoFloatingPlayerRecord = { media, player, card, placeholder, controls, resizeHandle };
+      myVideoFloatingPlayerRecord = { media, player, card, placeholder, controls, actions, resizeHandle, videoId: card.dataset.myVideoId };
       document.body.append(media);
+      if (player instanceof HTMLVideoElement && player.dataset.myVideoMiniScrollBound !== 'true') {
+        player.dataset.myVideoMiniScrollBound = 'true';
+        player.addEventListener('ended', () => {
+          if (myVideoFloatingPlayerRecord?.player === player && myVideosAutoScrollEnabled) {
+            navigateMyVideoMiniPlayer(1);
+          }
+        });
+      }
+      updateMyVideoMiniPlayerNavigation();
     }
 
-    function openMyVideoMiniPlayer(videoId) {
-      const card = [...document.querySelectorAll('.my-video-card')]
-        .find(candidate => candidate.dataset.myVideoId === videoId);
+    function getMyVideoMiniPlayerItems() {
+      const sourceVideos = selectedMyVideoPlaylistId ? myVideoPlaylistItems : myVideos;
+      const filteredVideos = sourceVideos.filter(video => {
+        const embedInfo = getMyVideoEmbedInfo(video.video_url);
+        return embedInfo
+          && embedInfo.provider !== 'image'
+          && embedInfo.provider !== 'external'
+          && myVideoHiddenPostIds.has(video.id) === myVideosShowHiddenOnly
+          && matchesMyVideosCategory(video, embedInfo, myVideosCategory);
+      });
+      return [
+        ...filteredVideos.filter(video => myVideoPinnedPostIds.has(video.id)),
+        ...filteredVideos.filter(video => !myVideoPinnedPostIds.has(video.id))
+      ];
+    }
+
+    function updateMyVideoMiniPlayerActions() {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record) return;
+      const item = [...myVideos, ...myVideoPlaylistItems, ...myVideoViewerItems]
+        .find(candidate => candidate.id === record.videoId);
+      const embedInfo = item && getMyVideoEmbedInfo(item.video_url);
+      const soundButton = record.actions.querySelector('[data-my-video-float-sound]');
+      const landscapeButton = record.actions.querySelector('[data-my-video-float-landscape]');
+      const scrollButton = record.actions.querySelector('[data-my-video-float-scroll]');
+      const replayButton = record.actions.querySelector('[data-my-video-loop]');
+      const hideButton = record.actions.querySelector('[data-my-video-float-hide]');
+      if (soundButton) {
+        soundButton.setAttribute('aria-pressed', String(myVideoViewerSoundEnabled));
+        soundButton.textContent = `Sound: ${myVideoViewerSoundEnabled ? 'On' : 'Off'}`;
+      }
+      if (landscapeButton) {
+        landscapeButton.setAttribute('aria-pressed', String(myVideoViewerLandscapeLocked));
+        landscapeButton.textContent = myVideoViewerLandscapeLocked ? '↻ On' : '↻ Landscape';
+      }
+      if (scrollButton) {
+        scrollButton.setAttribute('aria-pressed', String(myVideosAutoScrollEnabled));
+        scrollButton.textContent = `Scroll: ${myVideosAutoScrollEnabled ? 'On' : 'Off'}`;
+      }
+      if (replayButton) {
+        const supported = Boolean(embedInfo && supportsMyVideoAutoReplay(embedInfo));
+        const enabled = Boolean(supported && localStorage.getItem(`my-video-loop:${record.videoId}`) === 'true');
+        replayButton.disabled = !supported;
+        replayButton.setAttribute('aria-pressed', String(enabled));
+        replayButton.setAttribute('aria-label', `Auto replay ${enabled ? 'on' : 'off'}`);
+        replayButton.textContent = `🔄 Replay: ${enabled ? 'On' : 'Off'}`;
+      }
+      if (hideButton) {
+        const hidden = myVideoHiddenPostIds.has(record.videoId);
+        hideButton.setAttribute('aria-pressed', String(hidden));
+        hideButton.setAttribute('aria-label', hidden ? 'Unhide this post' : 'Hide this post');
+        hideButton.textContent = hidden ? 'Unhide' : 'Hide';
+      }
+    }
+
+    function updateMyVideoMiniPlayerNavigation() {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record) return;
+      const items = getMyVideoMiniPlayerItems();
+      const index = items.findIndex(video => video.id === record.videoId);
+      const previousButton = record.controls.querySelector('[data-my-video-float-previous]');
+      const nextButton = record.controls.querySelector('[data-my-video-float-next]');
+      if (previousButton) previousButton.disabled = index <= 0;
+      if (nextButton) nextButton.disabled = index < 0 || index >= items.length - 1;
+      updateMyVideoMiniPlayerActions();
+    }
+
+    function toggleMyVideoMiniPlayerAutoScroll() {
+      myVideosAutoScrollEnabled = !myVideosAutoScrollEnabled;
+      try {
+        localStorage.setItem('my-videos-auto-scroll', String(myVideosAutoScrollEnabled));
+      } catch (error) {
+        console.error('Could not save the MyVideos auto-scroll preference:', error);
+        showToast('Could not save the auto-scroll preference on this device.');
+      }
+      updateMyVideoViewerAutoScrollButton();
+    }
+
+    function hideMyVideoMiniPlayerPost() {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record) return;
+      const items = getMyVideoMiniPlayerItems();
+      const index = items.findIndex(video => video.id === record.videoId);
+      const nextVideos = [items[index + 1], items[index - 1]].filter(Boolean);
+      const wasHidden = myVideoHiddenPostIds.has(record.videoId);
+      toggleMyVideoHiddenPost(record.videoId);
+      if (myVideoHiddenPostIds.has(record.videoId) === wasHidden) return;
+      const targetCard = nextVideos
+        .map(video => [...document.querySelectorAll('#myVideosFeed > .my-video-card')]
+          .find(candidate => candidate.dataset.myVideoId === video.id))
+        .find(Boolean);
+      if (targetCard) openMyVideoMiniPlayer(targetCard);
+      else {
+        closeMyVideoFloatingPlayer(true);
+        if (myVideoViewerLandscapeLocked) unlockMyVideoOrientation();
+      }
+    }
+
+    function navigateMyVideoMiniPlayer(direction) {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record) return;
+      const items = getMyVideoMiniPlayerItems();
+      const index = items.findIndex(video => video.id === record.videoId);
+      if (index < 0) return;
+      const targetVideo = items[index + direction];
+      if (!targetVideo) return;
+      const targetCard = [...document.querySelectorAll('#myVideosFeed > .my-video-card')]
+        .find(candidate => candidate.dataset.myVideoId === targetVideo.id);
+      if (!targetCard) {
+        showToast('This video is not available in the current feed.');
+        return;
+      }
+      openMyVideoMiniPlayer(targetCard);
+      targetCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function openMyVideoMiniPlayer(card) {
       if (!card) {
         showToast('This video is not available in the current feed.');
         return;
       }
 
+      const videoItem = getMyVideoMiniPlayerItems()
+        .find(video => video.id === card.dataset.myVideoId);
+      const embedInfo = videoItem && getMyVideoEmbedInfo(videoItem.video_url);
+      const autoReplayEnabled = Boolean(videoItem
+        && localStorage.getItem(`my-video-loop:${videoItem.id}`) === 'true');
       let player = card.querySelector('.my-video-player');
       if (player instanceof HTMLButtonElement && player.hasAttribute('data-my-video-youtube-play')) {
+        if (embedInfo?.provider === 'youtube') {
+          player.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(
+            embedInfo,
+            autoReplayEnabled,
+            !myVideoViewerSoundEnabled
+          );
+        }
         loadMyVideoYoutubePreview(player);
         player = card.querySelector('iframe.my-video-player');
       }
@@ -9876,10 +10062,20 @@
       activateMyVideoPlayer(player);
       floatMyVideoPlayer(player);
       if (player instanceof HTMLVideoElement) {
+        player.loop = autoReplayEnabled;
+        if (myVideoViewerSoundEnabled && player.volume === 0) player.volume = 1;
+        player.muted = !myVideoViewerSoundEnabled;
         player.play().catch(error => {
+          if (error?.name === 'AbortError') return;
           console.warn('Could not start the MyVideos mini-player:', error);
           showToast('Could not start this video. Use the player controls to try again.');
         });
+      } else if (player instanceof HTMLIFrameElement && embedInfo?.provider === 'youtube') {
+        player.contentWindow?.postMessage(JSON.stringify({
+          event: 'command',
+          func: myVideoViewerSoundEnabled ? 'unMute' : 'mute',
+          args: []
+        }), '*');
       }
     }
 
@@ -9933,7 +10129,8 @@
       frame.dataset.myVideoYoutubeFrame = 'true';
       frame.id = `my-video-youtube-${++myVideoYoutubeFrameSequence}`;
       frame.addEventListener('load', () => {
-        if (!frame.isConnected || !frame.classList.contains('my-video-viewer-media')) return;
+        if (!frame.isConnected
+          || (!frame.classList.contains('my-video-viewer-media') && myVideoFloatingPlayerRecord?.player !== frame)) return;
         const origin = new URL(frame.src).origin;
         if (origin !== 'https://www.youtube-nocookie.com' && origin !== 'https://www.youtube.com') return;
         const message = payload => frame.contentWindow?.postMessage(JSON.stringify({
@@ -10059,8 +10256,70 @@
     }, true);
 
     document.addEventListener('click', event => {
-      if (event.target.closest?.('[data-my-video-float-close]')) closeMyVideoFloatingPlayer();
+      if (event.target.closest?.('[data-my-video-float-close]')) {
+        closeMyVideoFloatingPlayer();
+        if (!document.getElementById('myVideoViewer')?.classList.contains('active')
+          && myVideoViewerLandscapeLocked) unlockMyVideoOrientation();
+      }
+      if (event.target.closest?.('[data-my-video-float-previous]')) navigateMyVideoMiniPlayer(-1);
+      if (event.target.closest?.('[data-my-video-float-next]')) navigateMyVideoMiniPlayer(1);
+      if (event.target.closest?.('[data-my-video-float-sound]')) toggleMyVideoViewerSound();
+      if (event.target.closest?.('[data-my-video-float-landscape]')) {
+        toggleMyVideoViewerLandscape().catch(error => console.error('Could not change MyVideos orientation:', error));
+      }
+      if (event.target.closest?.('[data-my-video-float-scroll]')) toggleMyVideoMiniPlayerAutoScroll();
+      if (event.target.closest?.('[data-my-video-float-hide]')) hideMyVideoMiniPlayerPost();
     });
+
+    document.addEventListener('wheel', event => {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record || !record.media.contains(event.target) || event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      myVideoMiniPlayerWheelDelta += event.deltaY;
+      if (Math.abs(myVideoMiniPlayerWheelDelta) < 60) {
+        if (myVideoMiniPlayerWheelTimer) clearTimeout(myVideoMiniPlayerWheelTimer);
+        myVideoMiniPlayerWheelTimer = setTimeout(() => {
+          myVideoMiniPlayerWheelDelta = 0;
+          myVideoMiniPlayerWheelTimer = null;
+        }, 250);
+        return;
+      }
+      const now = Date.now();
+      if (now - myVideoMiniPlayerWheelAt < 450) {
+        myVideoMiniPlayerWheelDelta = 0;
+        return;
+      }
+      myVideoMiniPlayerWheelAt = now;
+      const direction = myVideoMiniPlayerWheelDelta > 0 ? 1 : -1;
+      myVideoMiniPlayerWheelDelta = 0;
+      if (myVideoMiniPlayerWheelTimer) clearTimeout(myVideoMiniPlayerWheelTimer);
+      myVideoMiniPlayerWheelTimer = null;
+      navigateMyVideoMiniPlayer(direction);
+    }, { passive: false });
+
+    document.addEventListener('touchstart', event => {
+      const record = myVideoFloatingPlayerRecord;
+      if (!record || !record.media.contains(event.target) || event.touches.length !== 1
+        || event.target.closest?.('.my-video-floating-controls, .my-video-floating-actions, .my-video-floating-resize')) return;
+      myVideoMiniPlayerTouchStart = {
+        videoId: record.videoId,
+        y: event.touches[0].clientY
+      };
+    }, { passive: true });
+
+    document.addEventListener('touchmove', event => {
+      if (!myVideoMiniPlayerTouchStart || event.touches.length !== 1) return;
+      if (Math.abs(myVideoMiniPlayerTouchStart.y - event.touches[0].clientY) >= 30) event.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchend', event => {
+      const start = myVideoMiniPlayerTouchStart;
+      myVideoMiniPlayerTouchStart = null;
+      const record = myVideoFloatingPlayerRecord;
+      if (!start || !record || record.videoId !== start.videoId || event.changedTouches.length !== 1) return;
+      const deltaY = start.y - event.changedTouches[0].clientY;
+      if (Math.abs(deltaY) >= 55) navigateMyVideoMiniPlayer(Math.sign(deltaY));
+    }, { passive: true });
 
     document.addEventListener('pointerdown', event => {
       const handle = event.target.closest?.('[data-my-video-float-drag]');
@@ -11232,7 +11491,7 @@
         button.addEventListener('click', () => toggleMyVideoAutoReplay(button));
       });
       container.querySelectorAll('[data-my-video-scroll]').forEach(button => {
-        button.addEventListener('click', () => openMyVideoMiniPlayer(button.dataset.myVideoScroll));
+        button.addEventListener('click', () => openMyVideoMiniPlayer(button.closest('.my-video-card')));
       });
       container.querySelectorAll('[data-my-video-edit]').forEach(button => {
         button.addEventListener('click', () => editMyVideo(button));
@@ -11358,24 +11617,36 @@
       localStorage.setItem(`my-video-loop:${videoId}`, String(enabled));
       button.setAttribute('aria-pressed', String(enabled));
       button.setAttribute('aria-label', `Auto replay ${enabled ? 'on' : 'off'}`);
-      button.textContent = `🔄 Auto replay ${enabled ? 'On' : 'Off'}`;
+      button.textContent = button.closest('.my-video-floating-actions')
+        ? `🔄 Replay: ${enabled ? 'On' : 'Off'}`
+        : `🔄 Auto replay ${enabled ? 'On' : 'Off'}`;
 
-      const card = button.closest('.my-video-card');
-      const floatingPlayer = myVideoFloatingPlayerRecord?.card === card
-        ? myVideoFloatingPlayerRecord.player
+      const floatingRecord = myVideoFloatingPlayerRecord?.videoId === videoId
+        ? myVideoFloatingPlayerRecord
         : null;
+      const card = floatingRecord?.card || button.closest('.my-video-card');
+      const floatingPlayer = floatingRecord?.player
+        || (myVideoFloatingPlayerRecord?.card === card ? myVideoFloatingPlayerRecord.player : null);
       const player = floatingPlayer || card?.querySelector('.my-video-player');
       if (player instanceof HTMLVideoElement) {
         player.loop = enabled;
       } else if (player instanceof HTMLIFrameElement && embedInfo.provider === 'youtube') {
         const preview = myVideoYoutubePreviewButtons.get(player);
-        const autoplayUrl = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, false);
+        const autoplayUrl = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, !myVideoViewerSoundEnabled);
         player.src = autoplayUrl;
         if (preview) {
-          preview.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, false);
+          preview.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(
+            embedInfo,
+            enabled,
+            !myVideoViewerSoundEnabled
+          );
         }
       } else if (player instanceof HTMLButtonElement && player.hasAttribute('data-my-video-youtube-play')) {
-        player.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(embedInfo, enabled, false);
+        player.dataset.myVideoYoutubePlay = getMyVideoYoutubeAutoplayUrl(
+          embedInfo,
+          enabled,
+          !myVideoViewerSoundEnabled
+        );
       } else if (player instanceof HTMLIFrameElement && embedInfo.provider === 'tiktok') {
         player.src = getMyVideoPlayerUrl(
           embedInfo,
