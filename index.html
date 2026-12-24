@@ -13419,6 +13419,11 @@
       let swipeAxis = null;
       let horizontalScrollContainer = null;
       let horizontalScrollStartLeft = 0;
+      const moveScreenByDirection = direction => {
+        const currentIndex = screenOrder.indexOf(currentScreen);
+        const nextIndex = currentIndex + direction;
+        if (nextIndex >= 0 && nextIndex < screenOrder.length) switchScreen(screenOrder[nextIndex], true);
+      };
 
       app?.addEventListener('touchstart', event => {
         if (!window.matchMedia('(max-width: 1024px)').matches) return;
@@ -13468,9 +13473,7 @@
         swipeAxis = null;
         horizontalScrollContainer = null;
         if (horizontalScrollConsumed || swipeCancelled || detectedAxis === 'vertical' || Math.abs(deltaX) < 35 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-        const currentIndex = screenOrder.indexOf(currentScreen);
-        const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
-        if (nextIndex >= 0 && nextIndex < screenOrder.length) switchScreen(screenOrder[nextIndex], true);
+        moveScreenByDirection(deltaX < 0 ? 1 : -1);
       }, { passive: true });
 
       app?.addEventListener('touchcancel', () => {
@@ -13479,6 +13482,26 @@
         swipeAxis = null;
         horizontalScrollContainer = null;
       }, { passive: true });
+
+      document.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)
+          || event.repeat
+          || event.altKey
+          || event.ctrlKey
+          || event.metaKey
+          || event.shiftKey) return;
+        const target = event.target;
+        const hasVisibleModal = Array.from(document.querySelectorAll('[aria-modal="true"]:not([hidden])'))
+          .some(modal => modal.getClientRects().length > 0);
+        if (!(target instanceof Element)
+          || target.isContentEditable
+          || target.closest('input, textarea, select, button, a, [role="button"], [aria-modal="true"]')
+          || hasVisibleModal) return;
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        if (!screenOrder.includes(currentScreen)) return;
+        event.preventDefault();
+        moveScreenByDirection(direction);
+      });
     }
 
     function switchRoom(room) {
