@@ -4034,8 +4034,12 @@
     .my-videos-copyright-notice p { margin: 0; }
     .my-videos-copyright-notice p + p { margin-top: 6px; color: var(--text-muted); }
     .my-videos-copyright-notice a { color: var(--gold-strong); text-underline-offset: 2px; }
-    .my-video-local-music { max-width: 900px; margin: 0 auto 18px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
-    .my-video-local-music h2 { margin: 0 0 6px; color: var(--gold-strong); font-size: 16px; }
+    .my-video-local-music, .my-video-public-music { max-width: 900px; margin: 0 auto 18px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); }
+    .my-video-local-music > summary, .my-video-public-music > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+    .my-video-local-music > summary::-webkit-details-marker, .my-video-public-music > summary::-webkit-details-marker { display: none; }
+    .my-video-local-music > summary::after, .my-video-public-music > summary::after { flex: 0 0 auto; color: var(--gold-strong); content: '＋'; font-size: 18px; font-weight: 800; }
+    .my-video-local-music[open] > summary::after, .my-video-public-music[open] > summary::after { content: '−'; }
+    .my-video-local-music h2 { margin: 0; color: var(--gold-strong); font-size: 16px; }
     .my-video-local-music-note, .my-video-local-music-status { margin: 0 0 10px; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
     .my-video-local-music-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .my-video-local-music-controls button, .my-video-local-track button { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--bg-elevated); color: var(--text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -4048,8 +4052,7 @@
     .my-video-local-track [data-local-music-play]:disabled { opacity: 0.5; cursor: not-allowed; }
     .my-video-local-track [data-local-music-favorite] { flex: 0 0 auto; color: var(--gold-strong); }
     .my-video-local-track [data-local-music-delete] { flex: 0 0 auto; color: #f87171; }
-    .my-video-public-music { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .my-video-public-music h3 { margin: 0 0 6px; color: var(--gold-strong); font-size: 14px; }
+    .my-video-public-music h3 { margin: 0; color: var(--gold-strong); font-size: 14px; }
     .my-video-public-music-form { display: none; gap: 9px; margin: 10px 0; }
     .my-video-public-music-form.active { display: grid; }
     .my-video-public-music-form label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
@@ -4689,8 +4692,8 @@
           <p>Please share only official or otherwise authorized links. This notice does not grant permission to copy, download, re-upload, or commercially use any content. Copyright owners may request link removal by emailing <a href="mailto:muhammadiezwaniaizi@gmail.com">muhammadiezwaniaizi@gmail.com</a>.</p>
           <p>YouTube and TikTok embeds use their official players. Background playback on the Home screen or while locked depends on those players, your browser, and your device; this app cannot force it or relay embedded media.</p>
         </details>
-        <section class="my-video-local-music" aria-labelledby="myVideoLocalMusicTitle">
-          <h2 id="myVideoLocalMusicTitle">Offline Audio · This Device</h2>
+        <details class="my-video-local-music" aria-labelledby="myVideoLocalMusicTitle">
+          <summary><h2 id="myVideoLocalMusicTitle">Offline Audio · This Device</h2></summary>
           <p class="my-video-local-music-note">Add audio files from this device. They stay in this browser and are never uploaded. YouTube links cannot be saved offline. Background playback depends on your browser.</p>
           <input id="myVideoLocalMusicFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm" multiple hidden />
           <div class="my-video-local-music-controls">
@@ -4703,32 +4706,32 @@
           <audio id="myVideoLocalMusicPlayer" controls preload="metadata" aria-label="Audio player"></audio>
           <p class="my-video-local-music-status" id="myVideoLocalMusicStatus" role="status" aria-live="polite">No tracks yet. Add a file or public link.</p>
           <ul class="my-video-local-track-list" id="myVideoLocalMusicTracks" aria-label="Music on this device"></ul>
-          <section class="my-video-public-music" aria-labelledby="myVideoPublicMusicTitle">
-            <h3 id="myVideoPublicMusicTitle">Public Audio Links</h3>
-            <p class="my-video-local-music-note">Share a direct HTTPS audio link you have permission to share. Titles and links are public; never share private URLs. Audio stays on its host. Limit: 10,000 links. Public tracks need internet; pins and hides stay on this device.</p>
-            <div class="my-video-local-music-controls">
-              <button type="button" id="myVideoPublicMusicShareToggle" aria-expanded="false">＋ Share audio link</button>
-            </div>
-            <form class="my-video-public-music-form" id="myVideoPublicMusicForm">
-              <label for="myVideoPublicMusicTitleInput">Track title
-                <input id="myVideoPublicMusicTitleInput" name="title" type="text" maxlength="120" required />
-              </label>
-              <label for="myVideoPublicMusicUrlInput">Direct audio URL
-                <input id="myVideoPublicMusicUrlInput" name="audioUrl" type="url" maxlength="2000" placeholder="https://example.com/song.mp3" required />
-              </label>
-              <label class="my-video-confirm-label">
-                <input name="rightsConfirmed" type="checkbox" required />
-                I have permission to share this link and its content.
-              </label>
-              <button type="submit">Share link</button>
-            </form>
-            <p class="my-video-local-music-status" id="myVideoPublicMusicStatus" role="status" aria-live="polite"></p>
-            <ul class="my-video-local-track-list" id="myVideoPublicMusicTracks" aria-label="Public audio links"></ul>
-            <button type="button" class="my-video-public-music-load-more" id="myVideoPublicMusicLoadMoreBtn" hidden>Load more</button>
-          </section>
-        </section>
+        </details>
+        <details class="my-video-public-music" aria-labelledby="myVideoPublicMusicTitle">
+          <summary><h3 id="myVideoPublicMusicTitle">Public Audio Links</h3></summary>
+          <p class="my-video-local-music-note">Share a direct HTTPS audio link you have permission to share. Titles and links are public; never share private URLs. Audio stays on its host. Limit: 10,000 links. Public tracks need internet; pins and hides stay on this device.</p>
+          <div class="my-video-local-music-controls">
+            <button type="button" id="myVideoPublicMusicShareToggle" aria-expanded="false">＋ Share audio link</button>
+          </div>
+          <form class="my-video-public-music-form" id="myVideoPublicMusicForm">
+            <label for="myVideoPublicMusicTitleInput">Track title
+              <input id="myVideoPublicMusicTitleInput" name="title" type="text" maxlength="120" required />
+            </label>
+            <label for="myVideoPublicMusicUrlInput">Direct audio URL
+              <input id="myVideoPublicMusicUrlInput" name="audioUrl" type="url" maxlength="2000" placeholder="https://example.com/song.mp3" required />
+            </label>
+            <label class="my-video-confirm-label">
+              <input name="rightsConfirmed" type="checkbox" required />
+              I have permission to share this link and its content.
+            </label>
+            <button type="submit">Share link</button>
+          </form>
+          <p class="my-video-local-music-status" id="myVideoPublicMusicStatus" role="status" aria-live="polite"></p>
+          <ul class="my-video-local-track-list" id="myVideoPublicMusicTracks" aria-label="Public audio links"></ul>
+          <button type="button" class="my-video-public-music-load-more" id="myVideoPublicMusicLoadMoreBtn" hidden>Load more</button>
+        </details>
         <div class="my-videos-actions">
-          <button type="button" class="my-video-post-toggle" id="myVideoPostToggle">＋ Post Video or Image</button>
+          <button type="button" class="my-video-post-toggle" id="myVideoPostToggle">＋ Post Video</button>
           <button type="button" class="my-video-post-toggle" id="myVideoPlaylistCreateToggle">＋ Create Playlist</button>
           <select class="my-video-playlist-filter" id="myVideoPlaylistFilter" aria-label="Filter by playlist">
             <option value="">All posts</option>
@@ -4748,7 +4751,7 @@
           </div>
         </form>
         <nav class="my-videos-categories" aria-label="MyVideos categories">
-          <button type="button" class="my-videos-category" data-my-videos-category="all" aria-pressed="false">All</button>
+          <button type="button" class="my-videos-category" data-my-videos-category="all" aria-pressed="false" hidden>All</button>
           <button type="button" class="my-videos-category" data-my-videos-category="long" aria-pressed="true">Long video</button>
           <button type="button" class="my-videos-category" data-my-videos-category="short" aria-pressed="false" hidden>Short video</button>
           <button type="button" class="my-videos-category" data-my-videos-category="image" aria-pressed="false" hidden>Image</button>
