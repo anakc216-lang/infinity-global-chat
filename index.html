@@ -1263,6 +1263,8 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
     .krypton-header-links { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .krypton-founder,
+    #headerSocialMediaBtn { display: none; }
     #headerSocialMediaBtn {
       background: transparent !important;
       background-color: transparent !important;
@@ -4518,7 +4520,7 @@
 
       <section class="global-online-panel" aria-live="polite">
         <div class="global-online-header">
-          <h2 class="global-online-title" data-i18n="globalOnline">GLOBAL ONLINE (SIMULATED)</h2>
+          <h2 class="global-online-title" data-i18n="globalOnlineLive">GLOBAL ONLINE</h2>
           <span class="global-online-total" id="globalOnlineTotal">0 Online</span>
         </div>
         <div class="global-online-rooms" id="globalOnlineRooms"></div>
@@ -5387,7 +5389,7 @@
         privacyText: 'Infinity Global Chat may process profile details, chat content, reports, and technical information needed to provide chat, moderation, authentication, and safety features. Do not share passwords, OTPs, banking details, or other sensitive information in chat. Information is handled through the services configured for this application and is not sold as a feature of Infinity Global Chat.',
         termsText: 'Use Infinity Global Chat lawfully and respectfully. Do not post scams, phishing links, malware, harassment, illegal content, or misleading information. You choose and submit links and are responsible for having permission to share them and for the content they point to. Linked media is hosted by external websites, is not uploaded by this app, and may be subject to those websites\' terms and privacy policies. Content may be reported, hidden, or removed when it violates these rules or creates a safety risk. No payment, reward, or income is guaranteed by using the app.',
         contactText: 'For safety reports, use the Report button on the relevant message or Speed Job posting. For other matters, contact the Infinity Global Chat administrator through the official channel used to provide this application. No unverified phone number, office address, or company registration details are provided here.',
-        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', openConstellation: '🌌 LIVE CONSTELLATION', constellationTitle: '🌌 Live Constellation', constellationIntro: 'Explore country chat rooms. Select a star to enter its room.', constellationLive: 'LIVE • Aggregate room-level presence', constellationUnavailable: 'Live counts unavailable. Room discovery is available; counts appear when realtime is connected.', constellationSearch: 'Search countries', constellationPrivacy: 'Only aggregate room counts are shown. No GPS or individual location is used.', constellationFeatured: 'Featured country stars', constellationOnline: '{count} online', constellationExplore: 'Explore room', constellationNoResults: 'No countries found.', globalOnline: 'GLOBAL ONLINE (SIMULATED)', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
+        splashLabel: 'Welcome splash screen', welcomeTitle: 'Welcome to Infinity Chat', currentAppDay: 'Current app day', iosInstallHint: 'Share > Add to Home Screen', brandTitle: 'Infinity Global Chat Platform', chatTools: 'Chat tools', toolPosition: 'Tool position', qrCode: 'QR CODE', themes: 'THEMES', openConstellation: '🌌 LIVE CONSTELLATION', constellationTitle: '🌌 Live Constellation', constellationIntro: 'Explore country chat rooms. Select a star to enter its room.', constellationLive: 'LIVE • Aggregate room-level presence', constellationUnavailable: 'Live counts unavailable. Room discovery is available; counts appear when realtime is connected.', constellationSearch: 'Search countries', constellationPrivacy: 'Only aggregate room counts are shown. No GPS or individual location is used.', constellationFeatured: 'Featured country stars', constellationOnline: '{count} online', constellationExplore: 'Explore room', constellationNoResults: 'No countries found.', globalOnline: 'GLOBAL ONLINE', messageActions: 'Message actions', speedJobMenu: 'Speed Job menu', accountLevel: 'Account level', adminModeration: 'Admin Moderation', channelPicker: 'Channel picker', openSpeedJob: 'Open Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Recommend', createPosting: 'Create Posting', submit: 'Submit', publicJobs: 'Public Jobs', jobDetails: 'Job Details', privateJobChat: 'Private Job Chat', addLink: 'Add link', jobType: 'Job type', location: 'Location', contactInfo: 'Contact — Phone / WhatsApp / Email', socialMedia: 'Social Media', pay: 'Pay', schedule: 'Time / duration', packNeed: 'Pack / Need', description: 'Description', understand: 'I UNDERSTAND', approve: 'APPROVE', findWork: 'FIND WORK', offerWork: 'OFFER WORK', slot: '📢 SLOT', onlineCount: '{count} Online', joinRoom: 'Join {room} chat', noCountriesFound: 'No countries found', unlimitedMessages: 'Unlimited messages', realtime: 'Realtime', localMode: 'Local mode', Disconnected: 'Supabase disconnected', Error: 'Supabase error', level: 'Level', levelShort: 'LV.', unknownUser: 'Unknown', unknown: 'Unknown', hiddenPost: 'Hidden post', showPost: 'Show post', hidePost: 'Hide post', pin: 'PIN', unpin: 'UNPIN', workerPost: 'Find work', requesterPost: 'Offer work', pending: 'PENDING', noApprovals: 'No approvals yet.', acceptedBy: 'Accepted by {name}', noWorkerAccepted: 'No worker accepted yet', approval: 'Approval', reportPosting: 'Report posting', privateChatNotStarted: 'Private chat has not started.', arrived: '✅ I HAVE ARRIVED', unsafe: '🚨 I FEEL UNSAFE', sendMessage: 'Send', copyFailed: 'Copy failed', copied: 'Copied ✓', mutedUser: 'Muted {name}', deletePostingConfirm: 'Are you sure you want to DELETE this posting?', reportContent: 'Report content', reportTargetPrompt: 'Tell us why this content should be reviewed.', reportReason: 'Report reason', submitReport: 'Submit report', refresh: 'Refresh', externalLink: '⚠️ External Link', externalLinkWarning: "This link may be unsafe or external. Be careful with links from people you don't know.", neverEnterSensitiveData: 'Never enter your password, OTP, or banking details on external websites.', goBack: 'Go Back', yesUnderstand: 'Yes, I Understand', okContinue: 'OK, Continue', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 OPEN IN SUPPORTED BROWSER', scanToJoin: 'Scan to Join Infinity Global Chat', qrInstructions: 'Open your camera and scan this code to join the chat.', qrCodeLabel: 'QR code for Infinity Global Chat', authAnonymous: 'Chat is available without an account.', login: 'Log in', register: 'Register', forgotPassword: 'Forgot password', logout: 'Log out', chooseTheme: 'Choose a theme', usernameRequired: 'Username cannot be empty', profileSaveFailed: 'Profile save failed', profileSaved: 'Profile saved ✓', linkCopied: '✓ Link copied', copyLinkFailed: 'Unable to copy link', duplicateMessage: 'Please do not send the same message repeatedly', messageSendFailed: 'Message could not be sent. Please try again.', messageRejected: 'Message rejected by server', lifetimeAccessActivated: 'Lifetime Access activated ✓', delete: 'DELETE', editAction: 'EDIT', submitFailed: 'Operation failed'
       },
       ms: {
         languageTitle: '🌐 Bahasa', languageButton: '🌐 BAHASA', benefitApp: '✨ Manfaat Aplikasi', saveLink: 'Simpan Link', musicOn: 'MUZIK HIDUP', musicOff: 'MUZIK MATI', musicTapToStart: 'TEKAN UNTUK MUZIK', musicToggleLabel: 'Muzik latar', messageSoundOn: 'BUNYI SEMBANG HIDUP', messageSoundOff: 'BUNYI SEMBANG MATI', messageSoundToggleLabel: 'Bunyi mesej sembang', pushOn: 'NOTIFIKASI HIDUP', pushOff: 'NOTIFIKASI MATI', pushUnavailable: 'NOTIFIKASI TIADA', pushToggleLabel: 'Notifikasi di luar aplikasi', pushPermissionDenied: 'Benarkan notifikasi dalam tetapan pelayar untuk mengaktifkan push.', pushEnableFailed: 'Tidak dapat mengaktifkan notifikasi.', pushDisableFailed: 'Tidak dapat mematikan notifikasi.', pushEnabled: 'Notifikasi diaktifkan', pushDisabled: 'Notifikasi dimatikan', musicSongTwo: 'LAGU 2 · SUNO',
@@ -5419,9 +5421,11 @@
         privacyText: 'Infinity Global Chat mungkin memproses butiran profil, kandungan sembang, laporan dan maklumat teknikal yang diperlukan untuk menyediakan sembang, moderasi, pengesahan dan ciri keselamatan. Jangan kongsi kata laluan, OTP, maklumat bank atau maklumat sensitif lain dalam sembang. Maklumat dikendalikan melalui perkhidmatan yang dikonfigurasi untuk aplikasi ini dan tidak dijual sebagai ciri Infinity Global Chat.',
         termsText: 'Gunakan Infinity Global Chat secara sah dan hormat. Jangan siarkan penipuan, pautan phishing, malware, gangguan, kandungan haram atau maklumat mengelirukan. Anda memilih dan menghantar pautan serta bertanggungjawab memastikan anda mempunyai kebenaran untuk berkongsinya dan terhadap kandungan yang dipautkan. Media berpaut dihoskan oleh laman web luar, tidak dimuat naik oleh aplikasi ini dan mungkin tertakluk pada terma serta dasar privasi laman tersebut. Kandungan boleh dilaporkan, disembunyikan atau dibuang apabila melanggar peraturan atau menimbulkan risiko keselamatan. Penggunaan aplikasi ini tidak menjamin bayaran, ganjaran atau pendapatan.',
         contactText: 'Untuk laporan keselamatan, gunakan butang Lapor pada mesej atau iklan Speed Job yang berkaitan. Untuk perkara lain, hubungi pentadbir Infinity Global Chat melalui saluran rasmi yang menyediakan aplikasi ini. Tiada nombor telefon, alamat pejabat atau butiran pendaftaran syarikat yang tidak disahkan diberikan di sini.',
-        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', openConstellation: '🌌 BURUJ LANGSUNG', constellationTitle: '🌌 Buruj Langsung', constellationIntro: 'Terokai bilik sembang negara. Pilih bintang untuk masuk ke bilik tersebut.', constellationLive: 'LANGSUNG • Kehadiran agregat mengikut bilik', constellationUnavailable: 'Kiraan langsung tidak tersedia. Bilik masih boleh diterokai; kiraan akan muncul apabila realtime bersambung.', constellationSearch: 'Cari negara', constellationPrivacy: 'Hanya jumlah agregat setiap bilik dipaparkan. GPS atau lokasi individu tidak digunakan.', constellationFeatured: 'Bintang negara pilihan', constellationOnline: '{count} dalam talian', constellationExplore: 'Terokai bilik', constellationNoResults: 'Tiada negara ditemui.', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL (SIMULASI)', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
+        splashLabel: 'Skrin alu-aluan', welcomeTitle: 'Selamat datang ke Infinity Chat', currentAppDay: 'Hari aplikasi semasa', iosInstallHint: 'Kongsi > Tambah ke Skrin Utama', brandTitle: 'Platform Sembang Global', chatTools: 'Alat sembang', toolPosition: 'Kedudukan alat', qrCode: 'KOD QR', themes: 'TEMA', openConstellation: '🌌 BURUJ LANGSUNG', constellationTitle: '🌌 Buruj Langsung', constellationIntro: 'Terokai bilik sembang negara. Pilih bintang untuk masuk ke bilik tersebut.', constellationLive: 'LANGSUNG • Kehadiran agregat mengikut bilik', constellationUnavailable: 'Kiraan langsung tidak tersedia. Bilik masih boleh diterokai; kiraan akan muncul apabila realtime bersambung.', constellationSearch: 'Cari negara', constellationPrivacy: 'Hanya jumlah agregat setiap bilik dipaparkan. GPS atau lokasi individu tidak digunakan.', constellationFeatured: 'Bintang negara pilihan', constellationOnline: '{count} dalam talian', constellationExplore: 'Terokai bilik', constellationNoResults: 'Tiada negara ditemui.', showQrTool: 'Tunjukkan alat Kod QR', showThemesTool: 'Tunjukkan alat Tema', globalOnline: 'DALAM TALIAN GLOBAL', messageActions: 'Tindakan mesej', speedJobMenu: 'Menu Speed Job', accountLevel: 'Level akaun', adminModeration: 'Moderasi Admin', channelPicker: 'Pemilih saluran', openSpeedJob: 'Buka Speed Job', speedJob: '⚡ SPEED JOB', recommend: 'Disyorkan', createPosting: 'Cipta Iklan', submit: 'Hantar', publicJobs: 'Iklan Awam', jobDetails: 'Butiran Kerja', privateJobChat: 'Sembang Kerja Peribadi', addLink: 'Tambah link', jobType: 'Jenis kerja', location: 'Lokasi', contactInfo: 'Hubungi — Telefon / WhatsApp / Email', socialMedia: 'Media Sosial', pay: 'Bayaran', schedule: 'Masa / tempoh', packNeed: 'Pack / Need', description: 'Penerangan', understand: 'SAYA FAHAM', approve: 'LULUSKAN', findWork: 'CARI KERJA', offerWork: 'TAWAR KERJA', slot: '📢 SLOT', onlineCount: '{count} Dalam talian', joinRoom: 'Sertai sembang {room}', noCountriesFound: 'Tiada negara ditemui', unlimitedMessages: 'Mesej tanpa had', realtime: 'Masa nyata', localMode: 'Mod setempat',Disconnected: 'Supabase terputus',Error: 'Ralat Supabase', level: 'Level', levelShort: 'LV.', unknownUser: 'Tidak diketahui', unknown: 'Tidak diketahui', hiddenPost: 'Iklan tersembunyi', showPost: 'Tunjukkan iklan', hidePost: 'Sembunyikan iklan', pin: 'PIN', unpin: 'NYAH PIN', workerPost: 'Cari kerja', requesterPost: 'Tawar kerja', pending: 'MENUNGGU', noApprovals: 'Belum ada kelulusan.', acceptedBy: 'Diterima oleh {name}', noWorkerAccepted: 'Belum ada pekerja menerima', approval: 'Kelulusan', reportPosting: 'Lapor iklan', privateChatNotStarted: 'Sembang peribadi belum dimulakan.', arrived: '✅ SAYA SUDAH SAMPAI', unsafe: '🚨 SAYA RASA TIDAK SELAMAT', sendMessage: 'Hantar', copyFailed: 'Gagal menyalin', copied: 'Disalin ✓', mutedUser: '{name} disenyapkan', deletePostingConfirm: 'Anda pasti mahu memadam iklan ini?', reportContent: 'Lapor kandungan', reportTargetPrompt: 'Beritahu sebab kandungan ini perlu disemak.', reportReason: 'Sebab laporan', submitReport: 'Hantar laporan', refresh: 'Muat semula', externalLink: '⚠️ Pautan Luaran', externalLinkWarning: 'Pautan ini mungkin tidak selamat atau luaran. Berhati-hati dengan pautan daripada orang yang anda tidak kenali.', neverEnterSensitiveData: 'Jangan masukkan kata laluan, OTP atau maklumat bank anda di laman web luaran.', goBack: 'Kembali', yesUnderstand: 'Ya, Saya Faham', okContinue: 'OK, Teruskan', googlePlay: '▶️ GOOGLE PLAY', openSupportedBrowser: '🌐 BUKA DALAM PELESAR YANG DISOKONG', scanToJoin: 'Imbas untuk Sertai Infinity Global Chat', qrInstructions: 'Buka kamera dan imbas kod ini untuk menyertai sembang.', qrCodeLabel: 'Kod QR untuk Infinity Global Chat', authAnonymous: 'Sembang tersedia tanpa akaun.', login: 'Log masuk', register: 'Daftar', forgotPassword: 'Lupa kata laluan', logout: 'Log keluar', chooseTheme: 'Pilih tema', usernameRequired: 'Nama pengguna tidak boleh kosong', profileSaveFailed: 'Gagal menyimpan profil', profileSaved: 'Profil disimpan ✓', linkCopied: '✓ Pautan disalin', copyLinkFailed: 'Tidak dapat menyalin pautan', duplicateMessage: 'Jangan hantar mesej yang sama berulang kali', messageSendFailed: 'Mesej tidak dapat dihantar. Sila cuba lagi.', messageRejected: 'Mesej ditolak oleh pelayan', lifetimeAccessActivated: 'Akses Seumur Hidup diaktifkan ✓', delete: 'PADAM', editAction: 'EDIT', submitFailed: 'Operasi gagal'
       }
     };
+    Object.assign(UI_TRANSLATIONS.en, { globalOnlineLive: 'GLOBAL ONLINE' });
+    Object.assign(UI_TRANSLATIONS.ms, { globalOnlineLive: 'DALAM TALIAN GLOBAL' });
     const BASE_TRANSLATIONS = UI_TRANSLATIONS.en;
     LANGUAGE_DEFINITIONS.forEach(({ code }) => {
       UI_TRANSLATIONS[code] = { ...BASE_TRANSLATIONS, ...(UI_TRANSLATIONS[code] || {}) };
@@ -6265,9 +6269,7 @@
     let isRealtime = false;
     let presenceChannels = new Map();
     let presenceCounts = {};
-    const DEMO_ONLINE_VALUES = [201257, 701257, 1701257, 2701257, 4701257, 4701257, 6701257, 8701257, 10701257, 16701257];
-    let demoOnlineCount = 4701257;
-    let demoOnlineByRoom = {};
+    let onlineDeviceCount = 0;
     let currentPresenceRoom = null;
     let presenceTransition = Promise.resolve();
     let presenceCleanupRequested = false;
@@ -12451,23 +12453,17 @@
       liveConstellationReturnFocus = null;
     }
 
-    function updateGlobalPresenceUI(excludedDeviceId = null) {
+    function updateGlobalPresenceUI() {
       const totalEl = document.getElementById('globalOnlineTotal');
       const roomsEl = document.getElementById('globalOnlineRooms');
       if (!totalEl || !roomsEl) return;
-      const roomCounts = CHANNELS.map(channel => ({ ...channel, count: getDemoRoomCount(channel.id) }));
-      const globalChannel = presenceChannels.get('online-presence:global');
-      const globalDeviceIds = new Set();
-      const state = globalChannel?.presenceState ? globalChannel.presenceState() : {};
-      Object.values(state).forEach(metas => (Array.isArray(metas) ? metas : [metas]).forEach(meta => {
-        if (meta?.device_id && meta.device_id !== excludedDeviceId) globalDeviceIds.add(meta.device_id);
-      }));
-      renderDemoOnlineTotal(totalEl);
+      const roomCounts = CHANNELS.map(channel => ({ ...channel, count: getPresenceCount(channel.id) }));
+      renderOnlineTotal(totalEl);
       renderGlobalOnlineRooms(roomCounts, roomsEl);
     }
 
     function renderGlobalOnlineRooms(roomCounts = CHANNELS
-      .map(channel => ({ ...channel, count: getDemoRoomCount(channel.id) })), roomsEl = document.getElementById('globalOnlineRooms')) {
+      .map(channel => ({ ...channel, count: getPresenceCount(channel.id) })), roomsEl = document.getElementById('globalOnlineRooms')) {
       if (!roomsEl) return;
       roomCounts.sort((left, right) =>
         Number(pinnedCountryIds.has(right.id)) - Number(pinnedCountryIds.has(left.id)) ||
@@ -12483,7 +12479,7 @@
         <div class="global-online-room-card">
           <button type="button" class="global-online-room${room.count ? ' active' : ''}" data-room="${room.id}" aria-label="${proAccessActive ? 'Join' : 'Unlock'} ${room.name} chat">
             <span class="global-online-room-name">${!proAccessActive && room.id !== 'malaysia' ? '🔒 ' : ''}${room.name}</span>
-            <span class="global-online-room-count">${getDemoRoomLabel(room.id)}</span>
+            <span class="global-online-room-count">${getPresenceRoomLabel(room.id)}</span>
           </button>
           ${isSystemPinned
             ? `<span class="global-online-pin-toggle system-pinned-country" aria-label="${t('systemPinnedCountry')}: ${room.name}" aria-pressed="true" title="${t('systemPinnedCountry')}">★</span>`
@@ -12502,57 +12498,24 @@
       });
     }
 
-    function renderDemoOnlineTotal(totalEl = document.getElementById('globalOnlineTotal')) {
+    function renderOnlineTotal(totalEl = document.getElementById('globalOnlineTotal')) {
       if (!totalEl) return;
       const label = document.createElement('span');
       label.className = 'global-online-total-label';
       label.textContent = '';
       const count = document.createElement('span');
       count.className = 'global-online-total-count';
-      count.textContent = `• ${demoOnlineCount.toLocaleString('en-US')} Online`;
+      count.textContent = `• ${onlineDeviceCount.toLocaleString('en-US')} Online`;
       totalEl.textContent = '';
       totalEl.appendChild(label);
       totalEl.appendChild(count);
     }
 
-    function getDemoRoomCount(room) {
-      return Number(demoOnlineByRoom[room] || 0);
-    }
-
-    function getDemoRoomLabel(room) {
+    function getPresenceRoomLabel(room) {
       const channel = CHANNELS.find(item => item.id === room);
       const countryFlag = channel?.flag || '';
-      return `${countryFlag}  • ${getDemoRoomCount(room).toLocaleString('en-US')} Online`;
+      return `${countryFlag}  • ${getPresenceCount(room).toLocaleString('en-US')} Online`;
     }
-
-    function distributeDemoOnlineCount() {
-      const roomIds = CHANNELS.map(channel => channel.id);
-      const remainingTotal = Math.max(demoOnlineCount - roomIds.length, 0);
-      const randomWeights = roomIds.map(() => Math.random() + 0.01);
-      const weightTotal = randomWeights.reduce((sum, weight) => sum + weight, 0);
-      let assignedTotal = 0;
-      demoOnlineByRoom = {};
-      roomIds.forEach((room, index) => {
-        const isLastRoom = index === roomIds.length - 1;
-        const count = isLastRoom
-          ? demoOnlineCount - assignedTotal
-          : 1 + Math.floor((remainingTotal * randomWeights[index]) / weightTotal);
-        demoOnlineByRoom[room] = count;
-        assignedTotal += count;
-      });
-    }
-
-    function updateDemoOnlineCount() {
-      demoOnlineCount = DEMO_ONLINE_VALUES[Math.floor(Math.random() * DEMO_ONLINE_VALUES.length)];
-      distributeDemoOnlineCount();
-      renderDemoOnlineTotal();
-      updateGlobalPresenceUI();
-      updateRoomPresenceUI();
-    }
-
-    distributeDemoOnlineCount();
-    renderDemoOnlineTotal();
-    window.setInterval(updateDemoOnlineCount, 7000 + Math.floor(Math.random() * 9000));
 
     function clearLongPressTimer() {
       if (longPressTimer) {
@@ -12658,16 +12621,16 @@
       closeActionMenu();
     }
 
-    function updateRoomPresenceUI(excludedDeviceId = null) {
+    function updateRoomPresenceUI() {
       document.querySelectorAll('.room-tab').forEach(tab => {
         const room = tab.dataset.room;
         const countEl = tab.querySelector('.room-presence');
         if (countEl) {
-          countEl.querySelector('.room-presence-full').textContent = `● ${getDemoRoomLabel(room)}`;
-          countEl.querySelector('.room-presence-mobile').textContent = `🟢 ${getDemoRoomCount(room).toLocaleString('en-US')}`;
+          countEl.querySelector('.room-presence-full').textContent = `● ${getPresenceRoomLabel(room)}`;
+          countEl.querySelector('.room-presence-mobile').textContent = `🟢 ${getPresenceCount(room).toLocaleString('en-US')}`;
         }
       });
-      updateGlobalPresenceUI(excludedDeviceId);
+      updateGlobalPresenceUI();
     }
 
     function validateCountryRooms() {
@@ -12733,8 +12696,8 @@
       const renderCountryCards = channels => channels.map(channel => {
         const activeClass = channel.id === currentRoom ? 'active' : '';
         const isSystemPinned = channel.id === 'malaysia';
-        const presenceText = `● ${getDemoRoomLabel(channel.id)}`;
-        const mobilePresenceText = `🟢 ${getDemoRoomCount(channel.id).toLocaleString('en-US')}`;
+        const presenceText = `● ${getPresenceRoomLabel(channel.id)}`;
+        const mobilePresenceText = `🟢 ${getPresenceCount(channel.id).toLocaleString('en-US')}`;
         const messageCount = roomMessageCountsLoaded
           ? (roomMessageCounts[channel.id] || 0)
           : (messages[channel.id]?.length || 0);
@@ -13350,7 +13313,7 @@
         label.textContent = `${channel.flag} ${getRoomLabel(currentRoom) || channel.name} Chat`;
       }
       if (status) {
-        status.textContent = `${t('realtime')} • ${currentRoom} • ${getDemoRoomLabel(currentRoom)}`;
+        status.textContent = `${t('realtime')} • ${currentRoom} • ${getPresenceRoomLabel(currentRoom)}`;
       }
       const roomQuota = document.getElementById('roomQuota');
       if (roomQuota) {
@@ -13651,14 +13614,13 @@
       let list = messages[currentRoom] || [];
 
       // filter muted / reported
-      list = list.filter(m => !isUserSuppressed(m.username));
+      list = list.filter(m => !m.isBot && !isUserSuppressed(m.username));
 
       // expire old
       const cutoff = Date.now() - MESSAGE_TTL_HOURS * 3600 * 1000;
       list = list.filter(m => m.ts > cutoff);
-      const localDemoList = (localDemoMessages[currentRoom] || []).filter(message => message.ts > cutoff);
 
-      if (list.length === 0 && localDemoList.length === 0) {
+      if (list.length === 0) {
         container.innerHTML = `
           <div class="empty-state">
             <img class="empty-state-logo" src="./logo.png" alt="Infinity Global Chat" />
@@ -13689,7 +13651,7 @@
               ${m.edited ? `<span class="msg-edited">${escapeHtml(t('edited'))}</span>` : ''}
             </div>
           </div>`;
-      }).join('') + (localDemoList.length ? renderLocalDemoFeed(localDemoList) : '');
+      }).join('');
       ensureChatBackgroundVideoLayer();
       applyLocalProfilePicture();
 
@@ -14664,6 +14626,7 @@
     function updatePresenceCountForRoom(excludedDeviceId = null) {
       const presenceChannel = presenceChannels.get('online-presence:global');
       const roomDeviceIds = Object.fromEntries(CHANNELS.map(channel => [channel.id, new Set()]));
+      const onlineDeviceIds = new Set();
       const state = presenceChannel?.presenceState ? presenceChannel.presenceState() : {};
       Object.values(state).forEach(metas => {
         (Array.isArray(metas) ? metas : [metas]).forEach(meta => {
@@ -14671,12 +14634,14 @@
           const room = meta && meta.room;
           if (deviceId && deviceId !== excludedDeviceId && roomDeviceIds[room]) {
             roomDeviceIds[room].add(deviceId);
+            onlineDeviceIds.add(deviceId);
           }
         });
       });
       CHANNELS.forEach(channel => { presenceCounts[channel.id] = roomDeviceIds[channel.id].size; });
+      onlineDeviceCount = onlineDeviceIds.size;
       updateCurrentRoomHeader();
-      updateRoomPresenceUI(excludedDeviceId);
+      updateRoomPresenceUI();
       renderLiveConstellation();
     }
 
@@ -14877,7 +14842,7 @@
           filter: `room=eq.${room}`
         }, (payload) => {
           const row = payload.new;
-          if (row.room !== room) return;
+          if (row.room !== room || isAutomatedChatMessage(row)) return;
           const isNewMessage = !(messages[room] || []).some(message => message.id === row.id);
           const isCurrentUserMessage = row.owner_device_id === getDeviceId()
             || Boolean(authUser?.id && row.owner_user_id === authUser.id);
@@ -14891,7 +14856,7 @@
           filter: `room=eq.${room}`
         }, (payload) => {
           const row = payload.new;
-          if (row.room !== room) return;
+          if (row.room !== room || isAutomatedChatMessage(row)) return;
           const existing = (messages[room] || []).find(message => message.id === row.id);
           if (!existing) return addMessageLocal(mapStoredMessage(row));
           Object.assign(existing, mapStoredMessage(row), { edited: true });
@@ -14921,7 +14886,7 @@
               roomChannelRetryTimer = null;
             }
             roomChannelRetryDelay = 2000;
-            setStatus(true, `Realtime • ${room} • ${getDemoRoomLabel(room)}`);
+            setStatus(true, `Realtime • ${room} • ${getPresenceRoomLabel(room)}`);
             loadRecentMessages(room);
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
             retrySubscription(status);
@@ -14951,6 +14916,10 @@
       };
     }
 
+    function isAutomatedChatMessage(row) {
+      return row?.owner_device_id === 'infinity-chat-host';
+    }
+
     function subscribeGlobalMessageSounds() {
       if (!isRealtime || !supabaseClient || globalMessageSoundChannel) return;
       globalMessageSoundChannel = supabaseClient
@@ -14961,6 +14930,7 @@
           table: 'messages'
         }, payload => {
           const row = payload.new;
+          if (isAutomatedChatMessage(row)) return;
           if (roomMessageCountsLoaded && ROOMS.includes(row.room)) {
             roomMessageCounts[row.room] = (roomMessageCounts[row.room] || 0) + 1;
             updateRoomMessageCountDisplay(row.room);
@@ -14993,7 +14963,10 @@
           console.warn(error);
           return;
         }
-        const list = (data || []).reverse().map(mapStoredMessage);
+        const list = (data || [])
+          .filter(row => !isAutomatedChatMessage(row))
+          .reverse()
+          .map(mapStoredMessage);
         const messagesReceivedDuringLoad = (messages[room] || [])
           .filter(message => !messageIdsAtLoadStart.has(message.id));
         const mergedMessages = new Map();
@@ -15728,28 +15701,17 @@
       setLanguage(detectLanguage(), false);
       validateCountryRooms();
       updateCurrentRoomHeader();
-      loadLocalDemoMessages();
-      clearExpiredLocalDemoChat();
-      if (localDemoCleanupTimer === null) {
-        localDemoCleanupTimer = window.setInterval(clearExpiredLocalDemoChat, 60 * 1000);
-      }
-      markLocalDemoRoomRead(currentRoom);
       renderRoomTabs();
       renderMessages();
-      startLocalDemoMessageGeneration();
       updateRoomQuotaUI();
 
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
         setStatus(false, 'Local mode • Supabase disconnected');
-        seedLocalDemo();
         return;
       }
 
       const connected = initSupabase();
-      if (!connected) {
-        seedLocalDemo();
-        return;
-      }
+      if (!connected) return;
 
       restoreOwnerReferralLink();
       supabaseClient.rpc('get_or_create_public_user_referral_link', { p_device_id: getDeviceId() }).then(({ data, error }) => {

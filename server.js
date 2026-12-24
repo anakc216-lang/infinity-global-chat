@@ -1102,11 +1102,7 @@ if (process.argv.includes('--cleanup-chat-stickers')) {
       process.exitCode = 1;
     });
 } else if (process.argv.includes('--chat-host-cycle')) {
-  runChatHostCycle()
-    .catch(error => {
-      console.error('Chat host cycle failed:', error.message);
-      process.exitCode = 1;
-    });
+  console.info('Chat host automation is disabled.');
 } else {
   server.listen(PORT, () => console.log(`Infinity Chat server listening on ${PORT}`));
 }
