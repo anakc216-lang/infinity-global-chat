@@ -4020,6 +4020,7 @@
     .quick-tools { display: flex; gap: 8px; padding: 8px 12px; background: rgba(10,10,15,0.88); border-bottom: 1px solid var(--border); overflow: visible; }
     .quick-tools-track { display: flex; gap: 8px; width: 100%; transition: none; transform: none !important; }
     .quick-tool { flex: 1 1 0; min-width: 0; min-height: 42px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--text); font-size: 11px; font-weight: 800; cursor: pointer; visibility: visible; opacity: 1; }
+    .quick-tool-icon { display: block; width: 24px; height: 24px; margin: auto; }
     .quick-tool:active { transform: scale(0.98); }
     .my-videos-screen { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
     .my-videos-screen.active { display: flex; }
@@ -4423,7 +4424,14 @@
         </div>
         <button type="button" class="krypton-founder" id="headerFounderBtn" aria-haspopup="dialog" aria-controls="founderImageModal" aria-expanded="false">▄︻デ══━一💥 𝙸𝙶𝙲 𝙵𝙾𝚄𝙽𝙳𝙴𝚁 &amp; 𝙲𝙴𝙾 &gt; 𝙸𝙴𝚉𝚆𝙰𝙽 💥一━══デ︻▄</button>
         <div class="krypton-header-links">
-          <button type="button" class="krypton-social-caption" id="headerSocialMediaBtn" aria-label="Open social media links" data-i18n="headerSocialMedia" data-i18n-aria-label="openSocialMediaLinks">Social Media</button>
+          <button type="button" class="krypton-social-caption" id="headerSocialMediaBtn" aria-label="Open social media links" title="Social Media" data-i18n-aria-label="openSocialMediaLinks" data-i18n-title="headerSocialMedia">
+            <svg class="quick-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+            </svg>
+          </button>
           <button type="button" class="krypton-shop-caption" id="headerShopBtn" aria-label="Open shop" data-i18n="shopLabel" hidden>Shop</button>
         </div>
       </div>
@@ -4479,9 +4487,23 @@
 
       <div class="quick-tools" id="quickTools" aria-label="Chat tools" data-i18n-aria-label="chatTools">
         <div class="quick-tools-track" id="quickToolsTrack">
-          <button type="button" class="quick-tool" id="quickThemeBtn" data-i18n="themes">THEMES</button>
+          <button type="button" class="quick-tool" id="quickThemeBtn" aria-label="Themes" title="Themes" data-i18n-aria-label="themes" data-i18n-title="themes">
+            <svg class="quick-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3 9 9 0 0 0-9-8.2Z" />
+              <circle cx="7.5" cy="10" r="1" />
+              <circle cx="10" cy="6.5" r="1" />
+              <circle cx="15" cy="7.5" r="1" />
+              <circle cx="7.5" cy="14.5" r="1" />
+            </svg>
+          </button>
           <button type="button" class="quick-tool" id="openLiveConstellationBtn" data-i18n="openConstellation" hidden>🌌 LIVE CONSTELLATION</button>
-          <button type="button" class="quick-tool" id="openMyVideosBtn">MYVIDEOS</button>
+          <button type="button" class="quick-tool" id="openMyVideosBtn" aria-label="Open MyVideos" title="MyVideos">
+            <svg class="quick-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 14v-3a9 9 0 0 1 18 0v3" />
+              <rect x="2" y="13" width="5" height="8" rx="2.5" />
+              <rect x="17" y="13" width="5" height="8" rx="2.5" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -4722,8 +4744,8 @@
         <nav class="my-videos-categories" aria-label="MyVideos categories">
           <button type="button" class="my-videos-category" data-my-videos-category="all" aria-pressed="false">All</button>
           <button type="button" class="my-videos-category" data-my-videos-category="long" aria-pressed="true">Long video</button>
-          <button type="button" class="my-videos-category" data-my-videos-category="short" aria-pressed="false">Short video</button>
-          <button type="button" class="my-videos-category" data-my-videos-category="image" aria-pressed="false">Image</button>
+          <button type="button" class="my-videos-category" data-my-videos-category="short" aria-pressed="false" hidden>Short video</button>
+          <button type="button" class="my-videos-category" data-my-videos-category="image" aria-pressed="false" hidden>Image</button>
           <button type="button" class="my-videos-category my-videos-hidden-toggle" id="myVideosHiddenToggle" aria-pressed="false">Hide list</button>
           <button type="button" class="my-videos-category" data-my-videos-category="pinned" aria-label="Pinned posts" title="Pinned posts" aria-pressed="false">★</button>
         </nav>
@@ -9829,6 +9851,38 @@
       document.body.append(media);
     }
 
+    function openMyVideoMiniPlayer(videoId) {
+      const card = [...document.querySelectorAll('.my-video-card')]
+        .find(candidate => candidate.dataset.myVideoId === videoId);
+      if (!card) {
+        showToast('This video is not available in the current feed.');
+        return;
+      }
+
+      let player = card.querySelector('.my-video-player');
+      if (player instanceof HTMLButtonElement && player.hasAttribute('data-my-video-youtube-play')) {
+        loadMyVideoYoutubePreview(player);
+        player = card.querySelector('iframe.my-video-player');
+      }
+      if (!(player instanceof HTMLVideoElement) && !(player instanceof HTMLIFrameElement)) {
+        showToast('This video cannot be opened in the mini-player.');
+        return;
+      }
+
+      if (player instanceof HTMLIFrameElement && player.dataset.myVideoPausedSrc) {
+        player.src = player.dataset.myVideoPausedSrc;
+        delete player.dataset.myVideoPausedSrc;
+      }
+      activateMyVideoPlayer(player);
+      floatMyVideoPlayer(player);
+      if (player instanceof HTMLVideoElement) {
+        player.play().catch(error => {
+          console.warn('Could not start the MyVideos mini-player:', error);
+          showToast('Could not start this video. Use the player controls to try again.');
+        });
+      }
+    }
+
     function observeMyVideoPlayerCard(player) {
       const card = player.closest('.my-video-card');
       myVideoActiveCard = card;
@@ -11178,7 +11232,7 @@
         button.addEventListener('click', () => toggleMyVideoAutoReplay(button));
       });
       container.querySelectorAll('[data-my-video-scroll]').forEach(button => {
-        button.addEventListener('click', () => openMyVideoViewer(button.dataset.myVideoScroll));
+        button.addEventListener('click', () => openMyVideoMiniPlayer(button.dataset.myVideoScroll));
       });
       container.querySelectorAll('[data-my-video-edit]').forEach(button => {
         button.addEventListener('click', () => editMyVideo(button));
