@@ -12514,7 +12514,7 @@
     function getPresenceRoomLabel(room) {
       const channel = CHANNELS.find(item => item.id === room);
       const countryFlag = channel?.flag || '';
-      return `${countryFlag}  • ${getPresenceCount(room).toLocaleString('en-US')} Online`;
+      return `${countryFlag} •`;
     }
 
     function clearLongPressTimer() {
